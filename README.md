@@ -24,7 +24,15 @@ Hot reload (api, scheduler, worker, web), source is bind-mounted:
 `POST /letters` inserts `pending` → scheduler claims due rows (`FOR UPDATE SKIP LOCKED`) as `queued` →
 worker claims `queued` rows the same way and sends (email is a log stub for now) → `sent`.
 
+## Migrations
+
+SQLAlchemy models live in `services/backend/src/backend/schema.py`; schema changes go through Alembic:
+
+    cd services/backend && uv run alembic revision --autogenerate -m "what changed"
+
+The `migrate` compose service runs `alembic upgrade head` before the other services start.
+
 ## Test
 
-    cd services/backend && uv sync && uv run ruff check . && uv run pytest   # DB tests need DATABASE_URL
+    cd services/backend && uv sync && uv run ruff check . && uv run pytest   # DB tests need DATABASE_URL=postgresql+psycopg://...
     cd apps/web && pnpm install && pnpm lint && pnpm build
