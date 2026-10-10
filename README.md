@@ -15,6 +15,10 @@ Send a letter to your future self. Monorepo, run together with Docker Compose.
 
 Open http://localhost. API at http://localhost/api (`/healthz`, `POST /letters`).
 
+Hot reload (api, scheduler, worker, web), source is bind-mounted:
+
+    docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+
 ## Flow
 
 `POST /letters` inserts `pending` → scheduler claims due rows (`FOR UPDATE SKIP LOCKED`) as `queued` →
