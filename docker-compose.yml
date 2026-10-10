@@ -1,0 +1,70 @@
+x-backend: &backend
+  build: ./services/backend
+  environment:
+    DATABASE_URL: postgresql+psycopg://letters:${POSTGRES_PASSWORD}@db:5432/letters
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: letters
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: letters
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letters"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build: ./services/backend
+    command: ["python", "-m", "backend.migrate"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://letters:${POSTGRES_PASSWORD}@db:5432/letters
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 5
+
+  scheduler:
+    <<: *backend
+    command: ["python", "-m", "backend.scheduler"]
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "backend.worker"]
+
+  web:
+    build: ./apps/web
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:

@@ -1,0 +1,26 @@
+# future-letter
+
+Send a letter to your future self. Monorepo, run together with Docker Compose.
+
+| Path | What |
+|---|---|
+| `apps/web` | Next.js frontend |
+| `services/backend` | FastAPI API, scheduler, worker (one image, three commands) |
+| `infra/Caddyfile` | Reverse proxy: `/api/*` to API, everything else to web |
+
+## Run
+
+    cp .env.example .env   # set POSTGRES_PASSWORD
+    docker compose up --build
+
+Open http://localhost. API at http://localhost/api (`/healthz`, `POST /letters`).
+
+## Flow
+
+`POST /letters` inserts `pending` → scheduler claims due rows (`FOR UPDATE SKIP LOCKED`) as `queued` →
+worker claims `queued` rows the same way and sends (email is a log stub for now) → `sent`.
+
+## Test
+
+    cd services/backend && uv sync && uv run ruff check . && uv run pytest   # DB tests need DATABASE_URL
+    cd apps/web && pnpm install && pnpm lint && pnpm build
