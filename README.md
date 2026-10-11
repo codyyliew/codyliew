@@ -13,7 +13,8 @@ Send a letter to your future self. Monorepo, run together with Docker Compose.
     cp .env.example .env   # set POSTGRES_PASSWORD
     docker compose up --build
 
-Open http://localhost. API at http://localhost/api (`/healthz`, `POST /letters`).
+Open http://localhost. API at http://localhost/api (`/healthz`, `POST /letters`, `/auth/signup|login|logout|me`).
+Set `COOKIE_SECURE=true` in `.env` when serving over HTTPS.
 
 Hot reload (api, scheduler, worker, web), source is bind-mounted:
 
@@ -36,3 +37,7 @@ The `migrate` compose service runs `alembic upgrade head` before the other servi
 
     cd services/backend && uv sync && uv run ruff check . && uv run pytest   # DB tests need DATABASE_URL=postgresql+psycopg://...
     cd apps/web && pnpm install && pnpm lint && pnpm build
+
+Pre-push hook (runs backend ruff and web lint before every push), enable once per clone:
+
+    git config core.hooksPath .githooks
