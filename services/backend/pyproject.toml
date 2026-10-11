@@ -25,3 +25,14 @@ packages = ["src/backend"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+extend-select = ["C901", "PLR0913", "PLR0915", "ERA001"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-statements = 30
