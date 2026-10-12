@@ -13,9 +13,8 @@ export default function SiteNav() {
       <div className="site-container site-nav-inner">
         <div className="site-nav-links">
           <Link href="/" aria-current={current("/")}>Home</Link>
-          <AnchorLink id="skills" className="site-nav-anchor">Skills</AnchorLink>
-          <AnchorLink id="experience" className="site-nav-anchor">Experience</AnchorLink>
           <AnchorLink id="projects" className="site-nav-anchor">Projects</AnchorLink>
+          <Link href="/off-the-clock" aria-current={current("/off-the-clock")}>Off the clock</Link>
         </div>
         <div className="site-nav-links site-nav-auth">
           <Link href="/login" aria-current={current("/login")}>Log in</Link>

@@ -1,11 +1,10 @@
 export const profile = {
   name: "Cody Liew Chern Jin",
-  title: "Interim AI Lead · AI Product Engineer",
   email: "codyyliew@gmail.com",
   linkedin: "https://linkedin.com/in/codyy6",
   github: "https://github.com/codyy6",
   summary:
-    "AI engineer and interim lead shipping LLM products in production: agents, RAG / Deep Research, evaluation, and reliability on AWS/Kubernetes. Turns ambiguous goals into measurable wins on latency, cost, quality, and uptime across API, web, and mobile.",
+    "Interim AI Product Engineer Lead at YTL AI Labs, specialising in AI systems, agentic architectures, and infrastructure optimisation. Cut Deep Research time-to-first-source by 94% (31.7s to 1.8s), reduced infrastructure resource usage by 20–40%, and lowered AWS costs by ~5%. Experienced in AI evaluation, production reliability, and scalable system architecture, combining hands-on engineering with technical leadership to deliver measurable impact.",
 };
 
 export const products = [

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import AnchorLink from "@/components/AnchorLink";
+import ContactMenu from "@/components/ContactMenu";
 import { profile } from "@/lib/portfolioData";
 
 export default function HomeHero() {
@@ -7,12 +7,10 @@ export default function HomeHero() {
     <section className="site-hero">
       <div className="site-hero-text">
         <h1>{profile.name}</h1>
-        <h2>{profile.title}</h2>
         <p className="site-summary">{profile.summary}</p>
         <div className="site-actions">
-          <AnchorLink id="experience" className="site-btn site-btn-primary">View Work</AnchorLink>
-          <a href={`mailto:${profile.email}`} className="site-btn site-btn-outline">Get in Touch</a>
-          <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="site-btn site-btn-muted">
+          <ContactMenu />
+          <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="site-btn site-btn-outline">
             Resume
           </a>
         </div>
