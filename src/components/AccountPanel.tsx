@@ -29,10 +29,15 @@ export default function AccountPanel() {
     return null;
   }
   return (
-    <section className="auth-form">
-      <h1>Signed in</h1>
-      <p>{user.email}</p>
-      <button type="button" onClick={handleSignOut}>Sign out</button>
+    <section className="auth-card">
+      <header className="auth-header">
+        <p className="auth-kicker">Account</p>
+        <h1>Signed in</h1>
+        <p className="auth-subtitle">{user.email}</p>
+      </header>
+      <button type="button" className="auth-submit auth-submit-outline" onClick={handleSignOut}>
+        Sign out
+      </button>
     </section>
   );
 }

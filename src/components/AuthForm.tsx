@@ -9,6 +9,8 @@ import { useAuthSubmit } from "@/lib/useAuthSubmit";
 
 const COPY = {
   login: {
+    kicker: "Welcome back",
+    subtitle: "Sign in to your account to continue.",
     title: "Sign in",
     passwordAutoComplete: "current-password",
     switchPrompt: "No account yet?",
@@ -16,6 +18,8 @@ const COPY = {
     switchHref: "/signup",
   },
   signup: {
+    kicker: "Get started",
+    subtitle: "Create an account to use the apps.",
     title: "Create account",
     passwordAutoComplete: "new-password",
     switchPrompt: "Already have an account?",
@@ -23,6 +27,25 @@ const COPY = {
     switchHref: "/login",
   },
 } as const;
+
+type AuthFieldProps = {
+  label: string;
+  type: "email" | "password";
+  autoComplete: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  minLength?: number;
+};
+
+function AuthField({ label, onChange, ...input }: AuthFieldProps) {
+  return (
+    <label className="auth-field">
+      {label}
+      <input required maxLength={128} {...input} onChange={(event) => onChange(event.target.value)} />
+    </label>
+  );
+}
 
 export default function AuthForm({ mode }: { mode: AuthMode }) {
   const next = useSearchParams().get("next");
@@ -40,22 +63,24 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
-      <h1>{copy.title}</h1>
-      <label>
-        Email
-        <input type="email" autoComplete="email" required value={email}
-          onChange={(event) => setEmail(event.target.value)} />
-      </label>
-      <label>
-        Password
-        <input type="password" autoComplete={copy.passwordAutoComplete} required
-          minLength={mode === "signup" ? 8 : 1} maxLength={128} value={password}
-          onChange={(event) => setPassword(event.target.value)} />
-      </label>
+    <form className="auth-card" onSubmit={handleSubmit}>
+      <header className="auth-header">
+        <p className="auth-kicker">{copy.kicker}</p>
+        <h1>{copy.title}</h1>
+        <p className="auth-subtitle">{copy.subtitle}</p>
+      </header>
+      <AuthField label="Email" type="email" autoComplete="email" placeholder="you@example.com"
+        value={email} onChange={setEmail} />
+      <AuthField label="Password" type="password" autoComplete={copy.passwordAutoComplete}
+        placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+        minLength={mode === "signup" ? 8 : 1} value={password} onChange={setPassword} />
       {errorMessage && <p role="alert" className="auth-error">{errorMessage}</p>}
-      <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Please wait…" : copy.title}</button>
-      <p>{copy.switchPrompt} <Link href={switchHref}>{copy.switchLabel}</Link></p>
+      <button type="submit" className="auth-submit" disabled={isSubmitting}>
+        {isSubmitting ? "Please wait…" : copy.title}
+      </button>
+      <p className="auth-switch">
+        {copy.switchPrompt} <Link href={switchHref}>{copy.switchLabel}</Link>
+      </p>
     </form>
   );
 }
