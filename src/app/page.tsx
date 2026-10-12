@@ -1,8 +1,15 @@
+import HomeHero from "@/components/HomeHero";
+import ProductsSection from "@/components/ProductsSection";
+import ProjectsSection from "@/components/ProjectsSection";
+import SkillsSection from "@/components/SkillsSection";
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>Cody Liew</h1>
-      <p>Portfolio coming soon.</p>
-    </main>
+    <>
+      <HomeHero />
+      <SkillsSection />
+      <ProductsSection />
+      <ProjectsSection />
+    </>
   );
 }
