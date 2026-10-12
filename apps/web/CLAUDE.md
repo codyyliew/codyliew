@@ -2,13 +2,14 @@
 
 # web
 
-Next.js 16 (App Router, `src/app/`), React 19, TypeScript, pnpm. Currently a placeholder landing page (`page.tsx`, `layout.tsx`, `globals.css`); no API calls yet.
+Next.js 16 (App Router, `src/app/`), React 19, TypeScript, pnpm. Currently a placeholder landing page (`page.tsx`, `layout.tsx`, `globals.css`). Every page route is gated by `src/proxy.ts`, which calls the auth service and redirects signed-out visitors to its login page (fails closed with 503 if auth is down); no API calls of its own yet.
 
 ## Rules
 
 - Next 16 differs from older versions. Read the matching guide in `node_modules/next/dist/docs/` before writing Next-specific code (see `AGENTS.md`). `next.config.ts` enables `output: "standalone"`, `cacheComponents` and `partialPrefetching`; the Dockerfile depends on `standalone`, so do not remove it.
-- Call the backend with relative URLs `/api/...`. Caddy routes them to the API and strips the prefix. Do not hardcode a host or port. Request shape for `POST /letters`: `recipient` (email), `body` (1-20,000 chars), `deliver_at` (ISO datetime with UTC offset, in the future), `timezone` (IANA name). Source: `services/backend/src/backend/models.py`.
+- The API is a separate origin on its own port (host `8001`); there is no proxy in front of both. Read its base URL from config, do not hardcode a host or port, and the API will need CORS for the web origin. Request shape for `POST /letters`: `recipient` (email), `body` (1-20,000 chars), `deliver_at` (ISO datetime with UTC offset, in the future), `timezone` (IANA name). Source: `services/backend/src/backend/models.py`.
 - `pnpm-lock.yaml` and `pnpm-workspace.yaml` live here, not at the repo root. Run pnpm from this directory. Dependency changes need approval.
+- `AUTH_INTERNAL_URL` (server-to-server, over `auth-net`) and `LOGIN_BASE_URL` (origin of the login pages, i.e. the portfolio; browser redirect target) are read at request time in `proxy.ts`. A `proxy.ts` check is a redirect for UX, not authorization: the API must verify the session itself when it starts serving user data.
 - Static assets and icons go in `public/`. `public/logo.png` is the round logo shown on the page; `public/icon.png` is the bottle-only app icon (`icons` in `layout.tsx`).
 
 ## Structure
@@ -26,7 +27,7 @@ Next.js 16 (App Router, `src/app/`), React 19, TypeScript, pnpm. Currently a pla
 
 ## Checks
 
-`pnpm lint && pnpm build` (the CI gate). There are no unit tests yet. For UI changes, verify in a browser through the compose stack at `http://localhost`.
+`pnpm lint && pnpm build` (the CI gate). There are no unit tests yet. For UI changes, verify in a browser through the compose stack at `http://letters.localtest.me:3001`.
 
 ## Docker
 

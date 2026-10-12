@@ -6,15 +6,20 @@ Send a letter to your future self. Monorepo, run together with Docker Compose.
 |---|---|
 | `apps/web` | Next.js frontend |
 | `services/backend` | FastAPI API, scheduler, worker (one image, three commands) |
-| `infra/Caddyfile` | Reverse proxy: `/api/*` to API, everything else to web |
 
 ## Run
 
     cp .env.example .env   # set POSTGRES_PASSWORD
     docker compose up --build
 
-Open http://localhost. API at http://localhost/api (`/healthz`, `POST /letters`, `/auth/signup|login|logout|me`).
-Set `COOKIE_SECURE=true` in `.env` when serving over HTTPS.
+Web at http://letters.localtest.me:3001, API at http://letters.localtest.me:8001 (`/healthz`, `POST /letters`). Host ports 3000 and 8000 are left free for the portfolio and auth. TLS is not handled here; terminate it in Cloudflare and point each hostname at its port.
+
+Sign-in is a separate backend service, `../auth-service` (API only); the login pages live in `../portfolio`. Start auth first, since this stack joins its `auth-net` network:
+
+    docker network create auth-net   # once
+    cd ../auth-service && docker compose up -d
+
+Signed-out visitors are redirected to `LOGIN_BASE_URL/login` (the portfolio) and back; the session cookie is shared across `*.localtest.me`.
 
 Hot reload (api, scheduler, worker, web), source is bind-mounted:
 
