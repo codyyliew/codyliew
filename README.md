@@ -12,10 +12,14 @@ API: `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me
 
 In production set `TRUSTED_ORIGIN` (the origin serving the login pages), `COOKIE_DOMAIN` (your parent domain with a leading dot) and `COOKIE_SECURE=true`.
 
+## Roles
+
+`users.role` is `member` by default and is returned by `GET /auth/me`. Consumers decide what a role allows (`../timeline-service` uses `friend` and `admin`). Set it by hand: `UPDATE users SET role = 'friend' WHERE email = '...';`.
+
 ## Consumers
 
 - Browser pages (portfolio): `fetch(AUTH_API_URL + "/auth/login", { method: "POST", credentials: "include", ... })`. Only `TRUSTED_ORIGIN` is allowed by CORS.
-- Servers (future-letter): forward the browser's `Cookie` header to `GET http://auth-api:8000/auth/me` (join `auth-net`). `200` returns `{id, email}`; `401` means redirect the user to the login page.
+- Servers (future-letter): forward the browser's `Cookie` header to `GET http://auth-api:8000/auth/me` (join `auth-net`). `200` returns `{id, email, role}`; `401` means redirect the user to the login page.
 
 ## Test
 

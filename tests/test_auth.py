@@ -181,3 +181,8 @@ def test_session_at_the_hard_limit_is_not_renewed(client):
     response = client.get("/auth/me")
     assert "set-cookie" not in response.headers
     assert read_session_times().expires_at == cap
+
+
+def test_new_user_is_member(client):
+    assert client.post("/auth/signup", json=CREDENTIALS).json()["role"] == "member"
+    assert client.get("/auth/me").json()["role"] == "member"

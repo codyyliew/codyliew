@@ -16,6 +16,7 @@ Backend-only auth API for the sibling apps (first consumer: `../future-letter`).
 - Session cookie `session`: `HttpOnly`, `SameSite=Lax`, `Domain=COOKIE_DOMAIN` so every subdomain receives it. `Lax` treats sibling subdomains as same-site, so every state-changing route checks the `Origin` header against `TRUSTED_ORIGIN` (`require_trusted_origin`), and CORS allows credentials for `TRUSTED_ORIGIN` only. New POST routes must use the origin check.
 - Sessions slide: `GET /auth/me` extends `expires_at` and re-sets the cookie when under half of `SESSION_TTL_DAYS` (30) remains, never past `created_at + SESSION_MAX_DAYS` (90).
 - `TRUSTED_ORIGIN` is the origin of the site that hosts the login pages (the portfolio). Exactly one origin.
+- `users.role` (default `member`, set by hand in SQL) is returned by `GET /auth/me`. Consumers decide what a role allows; this service does not enforce roles.
 - Schema source of truth is `src/backend/schema.py`; every schema change needs an Alembic migration.
 - Config is env vars only. `.env` is gitignored, `.env.example` is the template. A new variable goes in `.env.example`, `docker-compose.yml`, and `config.py`.
 - CI (`.github/workflows/ci.yml`) runs backend ruff + pytest against Postgres and a linux/arm64 image build.

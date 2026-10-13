@@ -112,4 +112,4 @@ def current_user(request: Request, response: Response) -> UserOut:
     with Session(request.app.state.engine) as session, session.begin():
         user = find_user_by_token(session, token)
         renew_session_if_due(session, token, response)
-        return UserOut(id=user.id, email=user.email)
+        return UserOut(id=user.id, email=user.email, role=user.role)

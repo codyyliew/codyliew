@@ -53,7 +53,7 @@ def signup(payload: SignupRequest, request: Request, response: Response) -> User
         except IntegrityError:
             raise HTTPException(status_code=409, detail="email already registered") from None
         set_session_cookie(response, create_session(session, user.id))
-        return UserOut(id=user.id, email=user.email)
+        return UserOut(id=user.id, email=user.email, role=user.role)
 
 
 @router.post("/auth/login", dependencies=[TrustedOrigin])
@@ -61,7 +61,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> UserOu
     with Session(request.app.state.engine) as session, session.begin():
         user = authenticate(session, payload.email.lower(), payload.password)
         set_session_cookie(response, create_session(session, user.id))
-        return UserOut(id=user.id, email=user.email)
+        return UserOut(id=user.id, email=user.email, role=user.role)
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[TrustedOrigin])

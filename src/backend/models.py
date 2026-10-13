@@ -16,3 +16,4 @@ class LoginRequest(BaseModel):
 class UserOut(BaseModel):
     id: UUID
     email: EmailStr
+    role: str

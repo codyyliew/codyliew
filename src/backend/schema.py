@@ -16,6 +16,7 @@ class User(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=text("gen_random_uuid()"))
     email: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
+    role: Mapped[str] = mapped_column(server_default=text("'member'"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
