@@ -15,7 +15,7 @@ function timelineUrl(path: string): string {
 
 async function requestWithRefresh(path: string, init: RequestInit): Promise<Response> {
   const response = await fetch(timelineUrl(path), { ...init, credentials: "include" });
-  if (response.status !== 401) {
+  if (response.status !== 401 && response.status !== 403) {
     return response;
   }
   await fetchCurrentUser().catch(() => null);
