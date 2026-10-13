@@ -1,6 +1,7 @@
 import os
 from datetime import UTC, datetime, timedelta
 
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select, update
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 from backend.api import create_app
 from backend.db import make_engine
 from backend.migrate import main as migrate
-from backend.schema import AuthSession, User
+from backend.schema import AuthSession, User, UserAppRole
 
 pytestmark = pytest.mark.skipif("DATABASE_URL" not in os.environ, reason="needs Postgres")
 
@@ -183,6 +184,70 @@ def test_session_at_the_hard_limit_is_not_renewed(client):
     assert read_session_times().expires_at == cap
 
 
-def test_new_user_is_member(client):
-    assert client.post("/auth/signup", json=CREDENTIALS).json()["role"] == "member"
-    assert client.get("/auth/me").json()["role"] == "member"
+def grant_role(app, role):
+    engine = make_engine()
+    with Session(engine) as session, session.begin():
+        user_id = session.scalars(select(User.id)).one()
+        session.add(UserAppRole(user_id=user_id, app=app, role=role))
+    engine.dispose()
+
+
+def decode_access(client, token):
+    jwk = client.get("/.well-known/jwks.json").json()["keys"][0]
+    return jwt.decode(
+        token,
+        jwt.PyJWK(jwk).key,
+        algorithms=["EdDSA"],
+        issuer="auth-service",
+        options={"require": ["exp", "sub", "iss"]},
+    )
+
+
+def test_new_user_has_no_roles(client):
+    assert client.post("/auth/signup", json=CREDENTIALS).json()["roles"] == {}
+    assert client.get("/auth/me").json()["roles"] == {}
+
+
+def test_signup_sets_verifiable_access_token(client):
+    user = client.post("/auth/signup", json=CREDENTIALS).json()
+    claims = decode_access(client, client.cookies.get("access"))
+    assert claims["sub"] == user["id"]
+    assert claims["email"] == "me@example.com"
+    assert claims["roles"] == {}
+
+
+def test_access_token_header_uses_published_kid(client):
+    client.post("/auth/signup", json=CREDENTIALS)
+    kid = client.get("/.well-known/jwks.json").json()["keys"][0]["kid"]
+    assert jwt.get_unverified_header(client.cookies.get("access"))["kid"] == kid
+
+
+def test_me_reissues_access_token_when_roles_change(client):
+    client.post("/auth/signup", json=CREDENTIALS)
+    before = client.cookies.get("access")
+    grant_role("timeline", "admin")
+    assert client.get("/auth/me").json()["roles"] == {"timeline": "admin"}
+    after = client.cookies.get("access")
+    assert after != before
+    assert decode_access(client, after)["roles"] == {"timeline": "admin"}
+
+
+def test_me_issues_access_token_when_missing(client):
+    client.post("/auth/signup", json=CREDENTIALS)
+    client.cookies.delete("access")
+    client.get("/auth/me")
+    assert client.cookies.get("access") is not None
+
+
+def test_logout_clears_access_token(client):
+    client.post("/auth/signup", json=CREDENTIALS)
+    client.post("/auth/logout")
+    assert client.cookies.get("access") is None
+
+
+def test_jwks_publishes_one_ed25519_key(client):
+    keys = client.get("/.well-known/jwks.json").json()["keys"]
+    assert len(keys) == 1
+    assert keys[0]["kty"] == "OKP"
+    assert keys[0]["crv"] == "Ed25519"
+    assert keys[0]["alg"] == "EdDSA"

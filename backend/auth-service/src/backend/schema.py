@@ -16,7 +16,6 @@ class User(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=text("gen_random_uuid()"))
     email: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
-    role: Mapped[str] = mapped_column(server_default=text("'member'"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -27,3 +26,13 @@ class AuthSession(Base):
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     expires_at: Mapped[datetime]
+
+
+class UserAppRole(Base):
+    __tablename__ = "user_app_roles"
+
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    app: Mapped[str] = mapped_column(primary_key=True)
+    role: Mapped[str]

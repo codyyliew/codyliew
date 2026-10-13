@@ -1,0 +1,40 @@
+# codyliew
+
+Monorepo for the main site and its backend services. Each service owns its own database; they talk over HTTP.
+
+| Path | What | Host port |
+|---|---|---|
+| `frontend/portfolio` | Main site (Next.js static export): portfolio, login, signup, timeline | 3000 |
+| `frontend/future-letter` | Future-letter web (Next.js) | 3001 |
+| `backend/auth-service` | Email + password auth, sessions, JWT issuing, per-app roles | 8081 |
+| `backend/timeline-service` | Life timeline API (friends read, admins write) | 8083 |
+| `backend/future-letter` | Future-letter API, scheduler, worker | 8001 |
+
+One Postgres container (`infra/postgres/init.sh`) hosts a separate database and role per backend: `auth`, `timeline`, `letters`.
+
+## Run
+
+    make              # dev: creates .env, generates the JWT key, builds, starts with hot reload
+    make up           # same without the dev overlay
+    make down
+    make logs
+    make ps
+
+Hostnames use `localtest.me` (it and its subdomains resolve to 127.0.0.1): site http://localtest.me:3000, auth http://auth.localtest.me:8081, timeline http://timeline.localtest.me:8083.
+
+Edit `.env` after the first run if you want real passwords. The database passwords are only read when the Postgres volume is first created.
+
+## Roles
+
+Roles are per app: `user_app_roles(user_id, app, role)` in the auth database. Grant one by hand:
+
+    docker compose exec postgres psql -U postgres -d auth -c \
+      "INSERT INTO user_app_roles (user_id, app, role) SELECT id, 'timeline', 'admin' FROM users WHERE email = 'you@example.com' ON CONFLICT (user_id, app) DO UPDATE SET role = EXCLUDED.role;"
+
+The change reaches the user's access token on their next `/auth/me` call (the portfolio makes one on every page load).
+
+## Tests
+
+Each service documents its own checks in its README or CLAUDE.md. Backend tests need `DATABASE_URL` pointing at a throwaway database: they delete rows. Enable the pre-push hook once per clone:
+
+    git config core.hooksPath .githooks

@@ -16,4 +16,17 @@ class LoginRequest(BaseModel):
 class UserOut(BaseModel):
     id: UUID
     email: EmailStr
-    role: str
+    roles: dict[str, str]
+
+
+class Jwk(BaseModel):
+    kty: str
+    crv: str
+    x: str
+    kid: str
+    use: str
+    alg: str
+
+
+class Jwks(BaseModel):
+    keys: list[Jwk]

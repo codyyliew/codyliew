@@ -1,19 +1,16 @@
 # timeline-service
 
-Backend-only API for the life timeline shown in `../portfolio`. Events are grouped by year. Readable by users with role `friend` or `admin`, writable by `admin`. Identity and roles come from `../auth-service`.
+Backend-only API for the life timeline shown in `../../frontend/portfolio`. Events are grouped by year. Readable by users with the `timeline` role `friend` or `admin`, writable by `admin`. Identity and roles come from the `access` JWT issued by `../auth-service`.
 
 API: `GET /timeline`, `POST /timeline/events`, `PUT /timeline/events/{id}`, `DELETE /timeline/events/{id}`, `GET /healthz`. Served on http://timeline.localtest.me:8083 locally.
 
 ## Run
 
-    cp .env.example .env                  # set POSTGRES_PASSWORD
-    docker compose up --build
-
-Needs the `auth-net` network and a running auth-service (`docker network create auth-net`, once).
+From the repo root: `make` (see the root README).
 
 ## Roles
 
-Grant roles in the auth-service database: `UPDATE users SET role = 'admin' WHERE email = '...';` (`friend` for read-only).
+Grant roles in the auth database, app `timeline` (see `../auth-service/README.md`): `friend` for read-only, `admin` to edit.
 
 ## Test
 

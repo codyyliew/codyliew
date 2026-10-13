@@ -10,18 +10,18 @@ from sqlalchemy.orm import Session
 from backend.auth import (
     SESSION_COOKIE,
     authenticate,
-    clear_session_cookie,
-    create_session,
+    clear_auth_cookies,
     current_user,
     delete_session,
     hash_password,
     require_trusted_origin,
-    set_session_cookie,
+    start_login,
 )
 from backend.config import get_settings
 from backend.db import make_engine
-from backend.models import LoginRequest, SignupRequest, UserOut
+from backend.models import Jwks, LoginRequest, SignupRequest, UserOut
 from backend.schema import User
+from backend.tokens import build_jwks
 
 TrustedOrigin = Depends(require_trusted_origin)
 
@@ -52,16 +52,14 @@ def signup(payload: SignupRequest, request: Request, response: Response) -> User
             session.flush()
         except IntegrityError:
             raise HTTPException(status_code=409, detail="email already registered") from None
-        set_session_cookie(response, create_session(session, user.id))
-        return UserOut(id=user.id, email=user.email, role=user.role)
+        return start_login(session, response, user)
 
 
 @router.post("/auth/login", dependencies=[TrustedOrigin])
 def login(payload: LoginRequest, request: Request, response: Response) -> UserOut:
     with Session(request.app.state.engine) as session, session.begin():
         user = authenticate(session, payload.email.lower(), payload.password)
-        set_session_cookie(response, create_session(session, user.id))
-        return UserOut(id=user.id, email=user.email, role=user.role)
+        return start_login(session, response, user)
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[TrustedOrigin])
@@ -70,7 +68,12 @@ def logout(request: Request, response: Response) -> None:
     if token is not None:
         with Session(request.app.state.engine) as session, session.begin():
             delete_session(session, token)
-    clear_session_cookie(response)
+    clear_auth_cookies(response)
+
+
+@router.get("/.well-known/jwks.json")
+def jwks() -> Jwks:
+    return build_jwks()
 
 
 @router.get("/auth/me")

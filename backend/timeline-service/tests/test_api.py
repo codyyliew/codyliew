@@ -33,7 +33,7 @@ def app(monkeypatch):
 
 def client_as(app, role):
     app.dependency_overrides[current_user] = lambda: UserOut(
-        id=USER_ID, email="a@example.com", role=role
+        id=USER_ID, email="a@example.com", roles={"timeline": role} if role else {}
     )
     return TestClient(app, base_url=TRUSTED_ORIGIN)
 

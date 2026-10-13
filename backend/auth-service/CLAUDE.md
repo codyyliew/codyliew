@@ -1,14 +1,15 @@
 # auth-service
 
-Backend-only auth API for the sibling apps (first consumer: `../future-letter`). Email + password, server-side sessions, one cookie shared across subdomains. There is no UI here: the login pages live in the main-domain site (`../portfolio`) and call this API. Commands and run steps are in `README.md`; do not duplicate them here.
+Backend-only auth API for the apps in this monorepo. Email + password, server-side sessions, JWT access tokens, per-app roles, cookies shared across subdomains. There is no UI here: the login pages live in `../../frontend/portfolio` and call this API. Commands and run steps are in `README.md`; do not duplicate them here.
 
 ## Architecture
 
     browser (portfolio /login, static) ── CORS + credentials ──> auth-api (FastAPI :8000) ─> Postgres 17 (own database)
-    sibling app servers (e.g. future-letter proxy) ── GET /auth/me + forwarded Cookie ──> auth-api
+    app servers (future-letter web) ── GET /auth/me + forwarded Cookie ──> auth-api
+    backends (timeline-service) ── verify the `access` JWT with GET /.well-known/jwks.json
 
 - This service owns the `users` and `auth_sessions` tables. No other service reads or writes them; consumers call `GET /auth/me` with the user's cookie.
-- `auth-api` joins the external Docker network `auth-net` (alias `auth-api`) so sibling stacks reach it at `http://auth-api:8000`. Create it once: `docker network create auth-net`.
+- Other services reach it at `http://auth-api:8000` on the root compose network.
 
 ## Cross-service rules
 
@@ -16,10 +17,12 @@ Backend-only auth API for the sibling apps (first consumer: `../future-letter`).
 - Session cookie `session`: `HttpOnly`, `SameSite=Lax`, `Domain=COOKIE_DOMAIN` so every subdomain receives it. `Lax` treats sibling subdomains as same-site, so every state-changing route checks the `Origin` header against `TRUSTED_ORIGIN` (`require_trusted_origin`), and CORS allows credentials for `TRUSTED_ORIGIN` only. New POST routes must use the origin check.
 - Sessions slide: `GET /auth/me` extends `expires_at` and re-sets the cookie when under half of `SESSION_TTL_DAYS` (30) remains, never past `created_at + SESSION_MAX_DAYS` (90).
 - `TRUSTED_ORIGIN` is the origin of the site that hosts the login pages (the portfolio). Exactly one origin.
-- `users.role` (default `member`, set by hand in SQL) is returned by `GET /auth/me`. Consumers decide what a role allows; this service does not enforce roles.
+- Roles are per app in `user_app_roles(user_id, app, role)`, set by hand in SQL, and returned as `roles: {app: role}` by `GET /auth/me` and in the `access` JWT. Consumers decide what a role allows; this service does not enforce roles.
+- Cookies: `session` (opaque, 30-day sliding) and `access` (EdDSA JWT, `ACCESS_TTL_MINUTES`, default 15). Both `HttpOnly`, `Domain=COOKIE_DOMAIN`. `GET /auth/me` re-issues `access` when missing, past half its life, or its roles differ from the database. Logout clears both, but an issued access token stays valid until `exp`.
+- The signing key is `JWT_PRIVATE_KEY_B64` (base64 of an Ed25519 PEM; `make keys` at the repo root generates it). The public key is published at `GET /.well-known/jwks.json`; the `kid` is derived from it.
 - Schema source of truth is `src/backend/schema.py`; every schema change needs an Alembic migration.
-- Config is env vars only. `.env` is gitignored, `.env.example` is the template. A new variable goes in `.env.example`, `docker-compose.yml`, and `config.py`.
-- CI (`.github/workflows/ci.yml`) runs backend ruff + pytest against Postgres and a linux/arm64 image build.
+- Config is env vars only. `.env` is gitignored, `.env.example` is the template. A new variable goes in the root `.env.example`, the root `docker-compose.yml`, and `config.py`.
+- CI (`../../.github/workflows/backend-auth-service.yml`) runs backend ruff + pytest against Postgres and a linux/arm64 image build.
 
 ## Backend
 

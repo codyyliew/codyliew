@@ -11,9 +11,11 @@ from sqlalchemy.orm import Session
 
 from backend.config import get_settings
 from backend.models import UserOut
-from backend.schema import AuthSession, User
+from backend.schema import AuthSession, User, UserAppRole
+from backend.tokens import access_token_matches, issue_access_token
 
 SESSION_COOKIE = "session"
+ACCESS_COOKIE = "access"
 
 hasher = PasswordHasher()
 UNKNOWN_USER_HASH = hasher.hash("unknown-user-timing-pad")
@@ -105,6 +107,38 @@ def require_trusted_origin(request: Request) -> None:
         raise HTTPException(status_code=403, detail="untrusted origin")
 
 
+def to_user_out(session: Session, user: User) -> UserOut:
+    rows = session.execute(
+        select(UserAppRole.app, UserAppRole.role).where(UserAppRole.user_id == user.id)
+    )
+    return UserOut(id=user.id, email=user.email, roles={app: role for app, role in rows})
+
+
+def set_access_cookie(response: Response, user: UserOut) -> None:
+    settings = get_settings()
+    response.set_cookie(
+        ACCESS_COOKIE,
+        issue_access_token(user),
+        max_age=settings.access_ttl_minutes * 60,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        domain=settings.cookie_domain,
+    )
+
+
+def clear_auth_cookies(response: Response) -> None:
+    clear_session_cookie(response)
+    response.delete_cookie(ACCESS_COOKIE, domain=get_settings().cookie_domain)
+
+
+def start_login(session: Session, response: Response, user: User) -> UserOut:
+    set_session_cookie(response, create_session(session, user.id))
+    user_out = to_user_out(session, user)
+    set_access_cookie(response, user_out)
+    return user_out
+
+
 def current_user(request: Request, response: Response) -> UserOut:
     token = request.cookies.get(SESSION_COOKIE)
     if token is None:
@@ -112,4 +146,7 @@ def current_user(request: Request, response: Response) -> UserOut:
     with Session(request.app.state.engine) as session, session.begin():
         user = find_user_by_token(session, token)
         renew_session_if_due(session, token, response)
-        return UserOut(id=user.id, email=user.email, role=user.role)
+        user_out = to_user_out(session, user)
+    if not access_token_matches(request.cookies.get(ACCESS_COOKIE), user_out):
+        set_access_cookie(response, user_out)
+    return user_out

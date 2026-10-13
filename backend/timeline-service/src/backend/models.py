@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class UserOut(BaseModel):
     id: UUID
     email: str
-    role: str
+    roles: dict[str, str]
 
 
 class EventIn(BaseModel):

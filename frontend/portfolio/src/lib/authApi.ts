@@ -1,4 +1,4 @@
-export type AuthUser = { id: string; email: string; role: string };
+export type AuthUser = { id: string; email: string; roles: Record<string, string> };
 export type AuthMode = "login" | "signup";
 
 const GENERIC_ERROR_MESSAGE = "Enter a valid email and a password of at least 8 characters.";

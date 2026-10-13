@@ -1,31 +1,31 @@
 # timeline-service
 
-Backend-only API for the life timeline in `../portfolio`. Postgres 17 holds the events; users and roles come from `../auth-service`. Commands and run steps are in `README.md`; do not duplicate them here.
+Backend-only API for the life timeline in `../../frontend/portfolio`. Postgres 17 holds the events; identity and roles come from the `access` JWT issued by `../auth-service`. Commands and run steps are in `README.md`; do not duplicate them here.
 
 ## Architecture
 
     browser (portfolio /timeline, static) ── CORS + credentials ──> timeline-api (FastAPI :8000) ─> Postgres 17 (own database)
-    timeline-api ── GET /auth/me + forwarded Cookie ──> auth-api (http://auth-api:8000 on auth-net)
+    timeline-api ── GET /.well-known/jwks.json (cached) ──> auth-api (http://auth-api:8000)
 
-- This service owns `timeline_events`. It never reads the auth database: it forwards the browser's `Cookie` header to `GET /auth/me` and trusts the returned `role`.
-- Roles: `friend` reads, `admin` reads and writes. Anything else gets `403`; no session gets `401`; an unreachable auth-service gets `502`.
-- The session cookie is set by auth-service with `Domain=COOKIE_DOMAIN`, so the browser sends it here when this service is on a subdomain of the same parent domain.
+- This service owns `timeline_events`. It never reads the auth database and never calls `/auth/me`: it verifies the `access` cookie (EdDSA JWT) locally with the public key from the auth-service JWKS, and trusts the `roles` claim for app `timeline`.
+- Roles for app `timeline`: `friend` reads, `admin` reads and writes. Any other or missing role gets `403`; no valid token gets `401`; an unreachable auth-service (JWKS fetch) gets `502`.
+- A role change reaches the token when auth-service re-issues it (next `/auth/me`, at most one access-token lifetime). A logout does not revoke an access token before it expires.
 
 ## Rules
 
 - Every state-changing route depends on `require_admin` and `require_trusted_origin`. CORS allows credentials for `TRUSTED_ORIGIN` only.
 - Schema source of truth is `src/backend/schema.py`; every schema change needs an Alembic migration (zero-padded ids, correct `downgrade()`).
-- Config is env vars only: `DATABASE_URL`, `TRUSTED_ORIGIN`, `AUTH_INTERNAL_URL`. A new variable goes in `.env.example`, `docker-compose.yml`, and `config.py`.
+- Config is env vars only: `DATABASE_URL`, `TRUSTED_ORIGIN`, `AUTH_INTERNAL_URL`, `JWT_ISSUER` (default `auth-service`). A new variable goes in the root `.env.example`, the root `docker-compose.yml`, and `config.py`.
 - A new dependency, external network call, or CI change needs approval first.
 
 ## Backend
 
-Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings, httpx. Managed with `uv`; lint is `ruff` (line length 100).
+Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings, PyJWT. Managed with `uv`; lint is `ruff` (line length 100).
 
 ### Layout (`src/backend/`)
 
 - `api.py`: `create_app()` factory, routes, year grouping.
-- `auth.py`: `current_user` (calls auth-service), `require_viewer`, `require_admin`, `require_trusted_origin`.
+- `auth.py`: `current_user` (verifies the JWT), `require_viewer`, `require_admin`, `require_trusted_origin`.
 - `models.py`: pydantic shapes (`UserOut`, `EventIn`, `EventOut`, `YearOut`).
 - `schema.py`: SQLAlchemy `TimelineEvent`. `config.py`, `db.py`, `migrate.py`: as in auth-service.
 

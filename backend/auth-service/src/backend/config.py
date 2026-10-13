@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     session_max_days: int = 90
     cookie_secure: bool = True
     cookie_domain: str | None = None
+    jwt_private_key_b64: str
+    jwt_issuer: str = "auth-service"
+    access_ttl_minutes: int = 15
 
 
 def get_settings() -> Settings:

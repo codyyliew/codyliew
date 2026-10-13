@@ -1,3 +1,5 @@
+import { fetchCurrentUser } from "@/lib/authApi";
+
 export type TimelineEvent = { id: string; year: number; title: string; summary: string };
 export type EventInput = Omit<TimelineEvent, "id">;
 export type TimelineYear = { year: number; events: TimelineEvent[] };
@@ -11,8 +13,17 @@ function timelineUrl(path: string): string {
   return `${baseUrl}${path}`;
 }
 
+async function requestWithRefresh(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(timelineUrl(path), { ...init, credentials: "include" });
+  if (response.status !== 401) {
+    return response;
+  }
+  await fetchCurrentUser().catch(() => null);
+  return fetch(timelineUrl(path), { ...init, credentials: "include" });
+}
+
 export async function fetchTimeline(): Promise<TimelineResult> {
-  const response = await fetch(timelineUrl("/timeline"), { credentials: "include" });
+  const response = await requestWithRefresh("/timeline", {});
   if (response.status === 401) {
     return "signed-out";
   }
@@ -30,9 +41,8 @@ async function sendEvent(
   path: string,
   input?: EventInput,
 ): Promise<void> {
-  const response = await fetch(timelineUrl(path), {
+  const response = await requestWithRefresh(path, {
     method,
-    credentials: "include",
     headers: input ? { "Content-Type": "application/json" } : undefined,
     body: input ? JSON.stringify(input) : undefined,
   });

@@ -13,7 +13,7 @@ export default function SiteNav() {
   useEffect(() => {
     fetchCurrentUser()
       .catch(() => null)
-      .then((user) => setCanSeeTimeline(user?.role === "friend" || user?.role === "admin"));
+      .then((user) => setCanSeeTimeline(user?.roles.timeline === "friend" || user?.roles.timeline === "admin"));
   }, []);
 
   const current = (href: string) => (pathname === href ? "page" : undefined);

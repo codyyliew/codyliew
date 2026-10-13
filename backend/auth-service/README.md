@@ -2,24 +2,27 @@
 
 Backend-only email + password auth for a family of apps on one parent domain. One session cookie (`Domain=COOKIE_DOMAIN`) is valid on every subdomain. The login and signup pages live in the main-domain site (`../portfolio`) and call this API from the browser; other apps ask `GET /auth/me` who the user is.
 
-API: `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /healthz`. Served on http://auth.localtest.me:8081 locally (`localtest.me` and its subdomains resolve to 127.0.0.1, and cookies ignore ports).
+API: `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /.well-known/jwks.json`, `GET /healthz`. Served on http://auth.localtest.me:8081 locally (`localtest.me` and its subdomains resolve to 127.0.0.1, and cookies ignore ports).
 
 ## Run
 
-    docker network create auth-net        # once, shared with consumer stacks
-    cp .env.example .env                  # set POSTGRES_PASSWORD
-    docker compose up --build
+From the repo root: `make` (see the root README). In production set `TRUSTED_ORIGIN` (the origin serving the login pages), `COOKIE_DOMAIN` (your parent domain with a leading dot), `COOKIE_SECURE=true` and a real `JWT_PRIVATE_KEY_B64`.
 
-In production set `TRUSTED_ORIGIN` (the origin serving the login pages), `COOKIE_DOMAIN` (your parent domain with a leading dot) and `COOKIE_SECURE=true`.
+## Tokens
+
+- `session` cookie: opaque token, server-side row, 30 days sliding. It is the refresh and logout path.
+- `access` cookie: EdDSA JWT with `iss`, `sub`, `email`, `roles` (`{app: role}`), `exp` (15 minutes). `GET /auth/me` re-issues it when missing, past half its life, or stale against the database.
+- Verifiers fetch the public key from `/.well-known/jwks.json`. Logout clears both cookies but cannot revoke an access token that was already issued.
 
 ## Roles
 
-`users.role` is `member` by default and is returned by `GET /auth/me`. Consumers decide what a role allows (`../timeline-service` uses `friend` and `admin`). Set it by hand: `UPDATE users SET role = 'friend' WHERE email = '...';`.
+Per app: `user_app_roles(user_id, app, role)`. A new user has no roles. Grant one by hand: `INSERT INTO user_app_roles (user_id, app, role) VALUES ('<user id>', 'timeline', 'friend');`.
 
 ## Consumers
 
 - Browser pages (portfolio): `fetch(AUTH_API_URL + "/auth/login", { method: "POST", credentials: "include", ... })`. Only `TRUSTED_ORIGIN` is allowed by CORS.
-- Servers (future-letter): forward the browser's `Cookie` header to `GET http://auth-api:8000/auth/me` (join `auth-net`). `200` returns `{id, email, role}`; `401` means redirect the user to the login page.
+- Backends that need roles (timeline-service): verify the `access` cookie with the JWKS.
+- Servers that only need identity (future-letter web): forward the browser's `Cookie` header to `GET http://auth-api:8000/auth/me`. `200` returns `{id, email, roles}`; `401` means redirect the user to the login page.
 
 ## Test
 

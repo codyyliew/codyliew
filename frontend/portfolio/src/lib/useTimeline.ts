@@ -11,7 +11,7 @@ type TimelineView = { isAdmin: boolean; result: TimelineResult };
 
 async function fetchTimelineView(): Promise<TimelineView> {
   const [user, result] = await Promise.all([fetchCurrentUser().catch(() => null), fetchTimeline()]);
-  return { isAdmin: user?.role === "admin", result };
+  return { isAdmin: user?.roles.timeline === "admin", result };
 }
 
 export function useTimeline() {
