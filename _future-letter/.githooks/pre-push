@@ -1,5 +1,0 @@
-#!/bin/sh
-set -e
-root=$(git rev-parse --show-toplevel)
-(cd "$root/services/backend" && uv run ruff check .)
-(cd "$root/apps/web" && pnpm lint)

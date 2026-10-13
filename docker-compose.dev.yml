@@ -1,0 +1,56 @@
+x-python-dev: &python-dev
+  PYTHONPATH: /app/src
+  UV_CACHE_DIR: /tmp/uv
+  UV_TOOL_DIR: /tmp/uv-tools
+  UV_TOOL_BIN_DIR: /tmp/uv-bin
+
+services:
+  auth-api:
+    command: ["uvicorn", "--factory", "backend.api:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    environment:
+      PYTHONPATH: /app/src
+    volumes:
+      - ./backend/auth-service/src:/app/src
+
+  timeline-api:
+    command: ["uvicorn", "--factory", "backend.api:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    environment:
+      PYTHONPATH: /app/src
+    volumes:
+      - ./backend/timeline-service/src:/app/src
+
+  letters-api:
+    command: ["uvicorn", "backend.api:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    environment: *python-dev
+    volumes:
+      - ./backend/future-letter/src:/app/src
+
+  letters-scheduler:
+    command: ["uv", "tool", "run", "watchfiles", "/app/.venv/bin/python -m backend.scheduler", "/app/src"]
+    environment: *python-dev
+    volumes:
+      - ./backend/future-letter/src:/app/src
+
+  letters-worker:
+    command: ["uv", "tool", "run", "watchfiles", "/app/.venv/bin/python -m backend.worker", "/app/src"]
+    environment: *python-dev
+    volumes:
+      - ./backend/future-letter/src:/app/src
+
+  letters-web:
+    image: node:22-alpine
+    build: !reset null
+    working_dir: /app
+    user: root
+    command: ["sh", "-c", "corepack enable && pnpm install --frozen-lockfile && pnpm dev"]
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    volumes:
+      - ./frontend/future-letter:/app
+      - letters_web_node_modules:/app/node_modules
+      - letters_web_next:/app/.next
+
+volumes:
+  letters_web_node_modules:
+  letters_web_next:

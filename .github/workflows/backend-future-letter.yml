@@ -1,9 +1,11 @@
-name: ci
+name: future-letter
 
 on:
   pull_request:
+    paths: ["backend/future-letter/**", ".github/workflows/backend-future-letter.yml"]
   push:
     branches: [main]
+    paths: ["backend/future-letter/**", ".github/workflows/backend-future-letter.yml"]
 
 jobs:
   backend:
@@ -22,7 +24,7 @@ jobs:
       DATABASE_URL: postgresql+psycopg://letters:letters@localhost:5432/letters
     defaults:
       run:
-        working-directory: services/backend
+        working-directory: backend/future-letter
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -30,28 +32,10 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest
 
-  web:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: apps/web/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm build
-
-  images:
+  image:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
-      - run: docker buildx build --platform linux/arm64 ./services/backend
-      - run: docker buildx build --platform linux/arm64 ./apps/web
+      - run: docker buildx build --platform linux/arm64 ./backend/future-letter
