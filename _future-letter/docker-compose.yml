@@ -1,0 +1,68 @@
+x-backend: &backend
+  build: ./services/backend
+  environment:
+    DATABASE_URL: postgresql+psycopg://letters:${POSTGRES_PASSWORD}@db:5432/letters
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: letters
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: letters
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letters"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build: ./services/backend
+    command: ["python", "-m", "backend.migrate"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://letters:${POSTGRES_PASSWORD}@db:5432/letters
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 5
+
+  scheduler:
+    <<: *backend
+    command: ["python", "-m", "backend.scheduler"]
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "backend.worker"]
+
+  web:
+    build: ./apps/web
+    environment:
+      AUTH_INTERNAL_URL: ${AUTH_INTERNAL_URL:-http://auth-api:8000}
+      LOGIN_BASE_URL: ${LOGIN_BASE_URL:-http://localtest.me:3000}
+    ports:
+      - "3001:3000"
+    networks:
+      - default
+      - auth-net
+    restart: unless-stopped
+
+networks:
+  auth-net:
+    external: true
+
+volumes:
+  pgdata:
