@@ -1,0 +1,85 @@
+export const profile = {
+  name: "Cody Liew Chern Jin",
+  email: "codyyliew@gmail.com",
+  linkedin: "https://linkedin.com/in/codyy6",
+  github: "https://github.com/codyy6",
+  summary:
+    "Interim AI Product Engineer Lead at YTL AI Labs, specialising in AI systems, agentic architectures, and infrastructure optimisation. Cut Deep Research time-to-first-source by 94% (31.7s to 1.8s), reduced infrastructure resource usage by 20–40%, and lowered AWS costs by ~5%. Experienced in AI evaluation, production reliability, and scalable system architecture, combining hands-on engineering with technical leadership to deliver measurable impact.",
+};
+
+export const products = [
+  {
+    name: "IlmuChat",
+    url: "https://chat.ilmu.ai",
+    company: "YTL AI Labs",
+    role: "Interim AI Lead",
+    period: "May 2026 – Present",
+    location: "Kuala Lumpur, Malaysia",
+    description:
+      "AI chat platform for Malaysian users — leading Deep Research, LLM evaluation, production reliability, and infrastructure.",
+    highlights: [
+      "Led Deep Research for university rollout, cutting time-to-first-source 94% (31.7s → 1.8s) and adding APA/IEEE citations.",
+      "Built an LLM evaluation harness and load-testing suite to benchmark models and system prompts side by side.",
+      "Stabilized production AI: stopped a retry storm (15–25% less load, 95%+ success with fallbacks), fixed deploy-time stream drops (~2.9% of long responses), and ended an OOM crash loop (workers 4→1, −150–200 MB/image).",
+      "Right-sized Kubernetes HPA and CPU/memory from usage data, cutting resource use 20–40% and AWS cost ~5%.",
+      "Added a vector index that made topic lookups 8× faster and cut an hourly job from 32+ minutes to 107s.",
+      "Authored 15 production Datadog monitors and a live system analytics dashboard.",
+    ],
+    tags: ["Deep Research", "LLM Evaluation", "Kubernetes", "AWS", "Datadog"],
+  },
+  {
+    name: "IlmuChat",
+    url: "https://chat.ilmu.ai",
+    company: "YTL AI Labs",
+    role: "AI Product Engineer",
+    period: "Jan 2026 – Apr 2026",
+    location: "Kuala Lumpur, Malaysia",
+    description:
+      "AI chat platform for Malaysian users — working on billing, LLM agent optimization, and observability.",
+    highlights: [
+      "Shipped subscription and billing (gifting, recurring payments, webhook verification, atomic transactions) across plan tiers.",
+      "Helped roll out Langfuse observability for span-level visibility into tool iterations, tokens, and agent paths.",
+      "Compressed a ~1,100-line education system prompt and simplified agent logic, cutting token use an estimated 70–80%.",
+      "Replaced Flagsmith with an in-house feature-flag and model-selection control plane (rules + runtime overrides).",
+      "Fixed an analytics bug that was distorting system-wide error rates by 1–10%.",
+    ],
+    tags: ["LLM Agents", "Prompt Engineering", "Billing Systems", "Langfuse"],
+  },
+  {
+    name: "Huddle",
+    url: "https://www.ideagen.com/products/huddle",
+    company: "Ideagen",
+    role: "Software Engineer",
+    period: "Oct 2024 – Sep 2025",
+    location: "Shah Alam, Malaysia",
+    description:
+      "Enterprise document collaboration platform — mainly working on OpenSearch reindexing, React migration, and FedRAMP compliance.",
+    highlights: [
+      "Migrated 25%+ of legacy Knockout.js to React with 100% test coverage on new components.",
+      "Led zero-downtime OpenSearch reindexing for 1M+ documents at 99.9% availability; improved search latency 10–20%.",
+      "Closed 20% of open WCAG violations; supported FedRAMP control work across EC2, OpenSearch, and S3.",
+      "Selected as technical panelist for the CEO AI strategy tour; contributed to the org AI implementation roadmap.",
+    ],
+    tags: ["React", "OpenSearch", "FedRAMP", "AWS", "Knockout.js"],
+  },
+  {
+    name: "Outlier",
+    company: "Outlier",
+    role: "Prompt Engineer (part-time concurrent from Oct 2024)",
+    period: "Apr 2023 – Dec 2024",
+    location: "Remote, United States",
+    description:
+      "Remote prompt engineering — mainly working on prompt optimization and response evaluation for Chinese-language models.",
+    highlights: [
+      "Optimized LLM prompts for Chinese-language nuance and cultural context; reviewed 100+ responses weekly (~80% accuracy rating).",
+    ],
+    tags: ["Prompt Engineering", "Model Evaluation"],
+  },
+];
+
+export const projects = [
+  {
+    name: "future-letter",
+    description: "Write a letter to your future self and have it delivered on the date you choose.",
+  },
+];
