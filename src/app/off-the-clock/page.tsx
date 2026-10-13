@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import OtcBucketList from "@/components/OtcBucketList";
-import OtcGallery from "@/components/OtcGallery";
 import OtcHero from "@/components/OtcHero";
-import OtcMindGames from "@/components/OtcMindGames";
 import OtcPlayground from "@/components/OtcPlayground";
 import OtcOutdoors from "@/components/OtcOutdoors";
 import OtcReading from "@/components/OtcReading";
@@ -23,9 +21,7 @@ export default function OffTheClockPage() {
       <OtcSoloTrip />
       <OtcWorldMap />
       <OtcReading />
-      <OtcMindGames />
       <OtcBucketList />
-      <OtcGallery />
     </div>
   );
 }

@@ -6,10 +6,9 @@ export default function OtcBucketList() {
       <h2 className="otc-heading">Bucket list</h2>
       <ul className="otc-bucket">
         {bucketList.map((item) => (
-          <li key={item.label} className={item.done ? "otc-bucket-done" : "otc-bucket-todo"}>
-            <span className="otc-check" aria-hidden="true">{item.done ? "✓" : ""}</span>
+          <li key={item.label}>
+            <span className="otc-check" aria-hidden="true" />
             <span>{item.label}</span>
-            <span className="otc-visually-hidden">{item.done ? "(done)" : "(not yet)"}</span>
           </li>
         ))}
       </ul>

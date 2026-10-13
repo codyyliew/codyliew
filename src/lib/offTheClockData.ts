@@ -12,18 +12,18 @@ export type Adventure = {
 export type Book = {
   title: string;
   author: string;
+  genre: string;
   tone: Tone;
-  idea: string;
+  idea?: string;
 };
 
 export type BucketItem = {
   label: string;
-  done: boolean;
 };
 
-export type GalleryShot = {
+export type TripStop = {
+  name: string;
   photo: string;
-  caption: string;
 };
 
 export const pieces: { label: string; tone: Tone }[] = [
@@ -79,68 +79,46 @@ export const outdoors: Adventure[] = [
     photo: "bouldering",
     line: "Chess, but with your whole body. Add your hardest grade or favourite gym.",
   },
+  {
+    name: "Muay Thai",
+    place: "Add where",
+    tag: "Art of eight limbs",
+    tone: "amber",
+    photo: "muay-thai",
+    line: "Pads, clinch, and rounds that humble you fast. Add your gym or your first sparring story.",
+  },
 ];
 
 export const soloTrip = {
-  title: "One person. One country. No plan B.",
+  title: "1 person, 1 country",
   kicker: "Solo in China, 2026",
-  photo: "china-solo",
-  story: "Add the story: why you went alone, the wrong turn that turned into the best day, the moment you felt most far from home.",
+  stops: [
+    { name: "Hangzhou", photo: "hangzhou" },
+    { name: "Zhangjiajie", photo: "zhangjiajie" },
+    { name: "Yunnan", photo: "yunnan" },
+  ] satisfies TripStop[],
+  facts: ["14 days", "~RM11k", "Bullet train, flight, metro"],
+  story: "I wanted to know how I'd feel travelling alone, so I put myself somewhere uncomfortable on purpose. The biggest reward wasn't a place, it was the strangers. Yubeng topped it all, my first snow, a whole mountain covered in it, and roads I still can't believe I walked.",
   lessons: [
-    "Lesson one: add it",
-    "Lesson two: add it",
-    "Lesson three: add it",
+    "You don't need the whole itinerary. A rough course is enough.",
+    "Leave room for the unexpected. Pack every hour and you walk past the view you should have stopped for.",
+    "Your feed shows you what fits your algorithm. I met Chinese people open to talking politics and Russians who despise their own country. Neither shows up online, so I believe what I've experienced, not what I've been shown.",
   ],
 };
 
 export const reading = {
-  now: "Add what you're reading now",
+  now: { title: "The Power of Noticing", author: "Max H. Bazerman", genre: "Psychology", tone: "green" } satisfies Book,
   themes: ["Psychology", "Human behaviour", "Self improvement"],
   shelf: [
-    { title: "Book title", author: "Author", tone: "amber", idea: "The one idea that changed how you act." },
-    { title: "Book title", author: "Author", tone: "sky", idea: "The one idea that changed how you act." },
-    { title: "Book title", author: "Author", tone: "pink", idea: "The one idea that changed how you act." },
+    { title: "Book title", author: "Author", genre: "Genre", tone: "amber", idea: "The one idea that changed how you act." },
+    { title: "Book title", author: "Author", genre: "Genre", tone: "sky", idea: "The one idea that changed how you act." },
+    { title: "Book title", author: "Author", genre: "Genre", tone: "pink", idea: "The one idea that changed how you act." },
   ] satisfies Book[],
 };
 
-export const mindGames = [
-  {
-    name: "Investing",
-    hook: "Patience is a position.",
-    note: "Add your approach in two lines: how you think about risk and time.",
-    tone: "green",
-  },
-  {
-    name: "Boardgames",
-    hook: "Brain on, phone off.",
-    note: "Add your top 3: the ones where planning three turns ahead wins.",
-    tone: "sky",
-  },
-] satisfies { name: string; hook: string; note: string; tone: Tone }[];
-
-export const coffee = {
-  hook: "Nothing happens before coffee.",
-  order: "Add your usual order",
-  spot: "Add a favourite spot or brew method",
-};
-
 export const bucketList: BucketItem[] = [
-  { label: "Summit Mount Kinabalu", done: true },
-  { label: "Hike Yubeng Village", done: true },
-  { label: "Bungee jump", done: true },
-  { label: "Via ferrata", done: true },
-  { label: "Travel solo in China", done: true },
-  { label: "Make jewellery at a workshop", done: false },
-  { label: "Add your next one", done: false },
-];
-
-export const gallery: GalleryShot[] = [
-  { photo: "gallery-1", caption: "Add a caption" },
-  { photo: "gallery-2", caption: "Add a caption" },
-  { photo: "gallery-3", caption: "Add a caption" },
-  { photo: "gallery-4", caption: "Add a caption" },
-  { photo: "gallery-5", caption: "Add a caption" },
-  { photo: "gallery-6", caption: "Add a caption" },
+  { label: "Make jewellery at a workshop" },
+  { label: "Add your next one" },
 ];
 
 export const visited: { code: string; note?: string }[] = [
