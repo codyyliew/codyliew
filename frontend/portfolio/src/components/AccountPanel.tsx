@@ -22,7 +22,7 @@ export default function AccountPanel() {
 
   async function handleSignOut() {
     await signOut();
-    router.replace("/login");
+    window.location.href = "/login";
   }
 
   if (!user) {
