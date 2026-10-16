@@ -4,17 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AnchorLink from "@/components/AnchorLink";
-import { fetchCurrentUser } from "@/lib/authApi";
+import UserMenu from "@/components/UserMenu";
+import { fetchCurrentUser, type AuthUser } from "@/lib/authApi";
 
 export default function SiteNav() {
   const pathname = usePathname();
-  const [canSeeTimeline, setCanSeeTimeline] = useState(false);
+  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
 
   useEffect(() => {
     fetchCurrentUser()
       .catch(() => null)
-      .then((user) => setCanSeeTimeline(user?.roles.timeline === "friend" || user?.roles.timeline === "admin"));
+      .then(setUser);
   }, []);
+
+  const canSeeTimeline = user?.roles.timeline === "friend" || user?.roles.timeline === "admin";
 
   const current = (href: string) => (pathname === href ? "page" : undefined);
 
@@ -30,10 +33,15 @@ export default function SiteNav() {
           )}
         </div>
         <div className="site-nav-links site-nav-auth">
-          <Link href="/login" aria-current={current("/login")}>Log in</Link>
-          <Link href="/signup" aria-current={current("/signup")} className="site-nav-cta">
-            Sign up
-          </Link>
+          {user && <UserMenu user={user} />}
+          {user === null && (
+            <>
+              <Link href="/login" aria-current={current("/login")}>Log in</Link>
+              <Link href="/signup" aria-current={current("/signup")} className="site-nav-cta">
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

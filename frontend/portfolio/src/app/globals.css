@@ -108,6 +108,69 @@ body {
   gap: 1.25rem;
 }
 
+.user-menu {
+  position: relative;
+}
+
+.user-menu-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--site-accent);
+  border-radius: 50%;
+  background-color: var(--site-surface);
+  color: var(--site-accent);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.user-menu-avatar:hover,
+.user-menu-avatar[aria-expanded="true"] {
+  background-color: var(--site-accent);
+  color: var(--site-bg);
+}
+
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 12rem;
+  padding: 0.5rem;
+  border: 1px solid var(--site-border);
+  border-radius: 0.5rem;
+  background-color: var(--site-surface);
+}
+
+.user-menu-email {
+  padding: 0.25rem 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--site-border);
+  color: var(--site-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-item {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--site-text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-item:hover {
+  background-color: var(--site-border);
+  color: var(--site-accent);
+}
+
 .site-main {
   flex: 1;
   padding: 9rem 1.5rem 5rem;
