@@ -6,7 +6,7 @@ import { findPhotos } from "@/lib/offTheClockPhotos";
 export default function OtcOutdoors() {
   return (
     <section className="otc-section">
-      <h2 className="otc-heading">Outdoors</h2>
+      <h2 className="otc-heading">Adventures</h2>
       <div className="otc-polaroids">
         {outdoors.map((item) => {
           const srcs = findPhotos(item.photo);
