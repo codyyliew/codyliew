@@ -77,9 +77,57 @@ export const products = [
   },
 ];
 
-export const projects = [
+export type ProjectStatus = "live" | "planned";
+
+export type LearnedEntry = { date: string; title: string; body: string };
+
+export type Project = {
+  slug: string;
+  name: string;
+  status: ProjectStatus;
+  description: string;
+  liveUrl?: string;
+  requiresLogin: boolean;
+  stack: string[];
+  why: string[];
+  learned: LearnedEntry[];
+  how: string[];
+};
+
+export const projects: Project[] = [
   {
+    slug: "future-letter",
     name: "future-letter",
+    status: "live",
     description: "Write a letter to your future self and have it delivered on the date you choose.",
+    liveUrl: process.env.NEXT_PUBLIC_LETTERS_URL,
+    requiresLogin: true,
+    stack: ["Next.js", "FastAPI", "PostgreSQL", "Docker"],
+    why: [],
+    learned: [],
+    how: [],
+  },
+  {
+    slug: "gov-agent",
+    name: "Malaysia gov agent",
+    status: "planned",
+    description:
+      "An agent that answers questions about Malaysian government services or routes you to the right site.",
+    requiresLogin: true,
+    stack: ["LangGraph", "Langfuse"],
+    why: [],
+    learned: [],
+    how: [],
+  },
+  {
+    slug: "finance-tracker",
+    name: "Personal finance tracker",
+    status: "planned",
+    description: "OCR and an LLM on receipts and statements to give insights into spending.",
+    requiresLogin: true,
+    stack: ["OCR", "LLM"],
+    why: [],
+    learned: [],
+    how: [],
   },
 ];

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import AnchorLink from "@/components/AnchorLink";
+import ProjectsDropdown from "@/components/ProjectsDropdown";
 import UserMenu from "@/components/UserMenu";
 import { fetchCurrentUser, type AuthUser } from "@/lib/authApi";
 
@@ -26,7 +26,7 @@ export default function SiteNav() {
       <div className="site-container site-nav-inner">
         <div className="site-nav-links">
           <Link href="/" aria-current={current("/")}>Home</Link>
-          <AnchorLink id="projects" className="site-nav-anchor">Projects</AnchorLink>
+          <ProjectsDropdown pathname={pathname} />
           <Link href="/off-the-clock" aria-current={current("/off-the-clock")}>Off the clock</Link>
           {canSeeTimeline && (
             <Link href="/timeline" aria-current={current("/timeline")}>Timeline</Link>

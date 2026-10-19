@@ -1,6 +1,5 @@
 import HomeHero from "@/components/HomeHero";
 import ProductsSection from "@/components/ProductsSection";
-import ProjectsSection from "@/components/ProjectsSection";
 import SkillsSection from "@/components/SkillsSection";
 
 export default function HomePage() {
@@ -9,7 +8,6 @@ export default function HomePage() {
       <HomeHero />
       <SkillsSection />
       <ProductsSection />
-      <ProjectsSection />
     </>
   );
 }
