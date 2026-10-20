@@ -130,6 +130,7 @@ services:
         NEXT_PUBLIC_AUTH_API_URL: ${NEXT_PUBLIC_AUTH_API_URL:-http://auth.localtest.me:8081}
         NEXT_PUBLIC_TIMELINE_API_URL: ${NEXT_PUBLIC_TIMELINE_API_URL:-http://timeline.localtest.me:8083}
         NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN: ${NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN:-localtest.me}
+        NEXT_PUBLIC_LETTERS_URL: ${NEXT_PUBLIC_LETTERS_URL:-http://letters.localtest.me:3001}
     ports:
       - "3000:80"
     restart: unless-stopped
