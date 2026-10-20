@@ -20,3 +20,4 @@ Monorepo: `frontend/*` (Next.js apps) and `backend/*` (FastAPI services). Comman
 - CI is one workflow per service with `paths:` filters. Keep every Dockerfile buildable for linux/arm64.
 - `infra/postgres/init.sh` runs only when the Postgres volume is created. Adding a database later means running its SQL by hand or recreating the volume.
 - Dependency changes, CI changes and migrations need approval first.
+- Never commit or push on `main`. For any change, create a branch, commit there, push it, and open a PR with `gh pr create`.
