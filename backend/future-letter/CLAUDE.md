@@ -4,12 +4,13 @@ Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings
 
 ## Layout (`src/backend/`)
 
-- `api.py`: FastAPI app. Engine is created in `lifespan` and stored on `app.state`. Routes: `GET /healthz`, `POST /letters`, `PUT /letters/{id}` and `DELETE /letters/{id}`. The last two work only while the letter is `pending` and within `EDIT_GRACE` (30 minutes from `created_at`); the id is the only credential; 404 unknown id, 409 sealed.
+- `api.py`: `create_app()` factory (CORS for `TRUSTED_ORIGIN` with credentials). Engine is created in `lifespan` and stored on `app.state`. Routes: `GET /healthz`, `GET /letters` (the caller's own letters, newest first, each with `editable_until`), `POST /letters` (needs login, sets `owner_id`), `PUT /letters/{id}` and `DELETE /letters/{id}`. The last two work only while the letter is `pending` and within `EDIT_GRACE` (30 minutes from `created_at`); the id is the credential, not the login; 404 unknown id, 409 sealed.
+- `auth.py`: `current_user` verifies the `access` cookie (EdDSA JWT) locally with the JWKS from `AUTH_INTERNAL_URL`; `require_trusted_origin` guards `POST`. Same as `../timeline-service`. `letters.owner_id` is the token `sub`; it is null for letters created before accounts.
 - `models.py`: pydantic request/response models and validation (`LetterCreate`, `LetterCreated`).
 - `schema.py`: SQLAlchemy `Letter` table. Source of truth for the DB.
 - `scheduler.py`: loop; claims due `pending` rows with `FOR UPDATE SKIP LOCKED` and sets `queued`.
 - `worker.py`: loop; claims one `queued` row the same way, calls `send_email` (log stub), sets `sent`. On exception it increments `attempts` and sets `failed` at `max_attempts`; otherwise the row stays `queued` and is retried.
-- `config.py`: `Settings` (`database_url` required; `scheduler_interval_seconds`, `worker_interval_seconds`, `batch_size`, `max_attempts`). Env var name is the upper-cased field.
+- `config.py`: `Settings` (`database_url`, `trusted_origin`, `auth_internal_url` required; `jwt_issuer`; `scheduler_interval_seconds`, `worker_interval_seconds`, `batch_size`, `max_attempts`). Env var name is the upper-cased field.
 - `db.py`: `make_engine()`. `migrate.py`: runs `alembic upgrade head`.
 - `migrations/versions/`: Alembic revisions, ids are zero-padded sequence (`0001`).
 
@@ -33,10 +34,10 @@ Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings
 
 ## Tests
 
-- `tests/test_models.py`: pure, no DB.
+- `tests/test_models.py`, `tests/test_auth.py`: pure, no DB.
 - `tests/test_flow.py`: needs `DATABASE_URL`, skipped otherwise. The fixture runs migrations and **deletes every row in `letters`**. Never point it at a database with data you want.
 - Run: `uv run ruff check . && uv run pytest` from this directory.
 
 ## Docker
 
-Image runs as `nobody` with the venv on `PATH`. Default command is uvicorn; scheduler/worker/migrate override `command` in compose. In dev overlay, source is mounted at `/app/src` with `PYTHONPATH=/app/src`.
+Image runs as `nobody` with the venv on `PATH`. Default command is uvicorn with `--factory backend.api:create_app`; scheduler/worker/migrate override `command` in compose. In dev overlay, source is mounted at `/app/src` with `PYTHONPATH=/app/src`.

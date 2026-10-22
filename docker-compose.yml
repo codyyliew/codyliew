@@ -14,6 +14,8 @@ x-timeline-env: &timeline-env
 
 x-letters-env: &letters-env
   DATABASE_URL: postgresql+psycopg://letters:${LETTERS_DB_PASSWORD}@postgres:5432/letters
+  TRUSTED_ORIGIN: ${LETTERS_TRUSTED_ORIGIN:-http://letters.localtest.me:3001}
+  AUTH_INTERNAL_URL: http://auth-api:8000
 
 x-python-health: &python-health
   test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]

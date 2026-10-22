@@ -7,4 +7,4 @@ COPY . .
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 USER nobody
-CMD ["uvicorn", "backend.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "backend.api:create_app", "--host", "0.0.0.0", "--port", "8000"]

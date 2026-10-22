@@ -24,7 +24,7 @@ services:
       - ./backend/timeline-service/src:/app/src
 
   letters-api:
-    command: ["uvicorn", "backend.api:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    command: ["uvicorn", "--factory", "backend.api:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
     environment: *python-dev
     volumes:
       - ./backend/future-letter/src:/app/src
