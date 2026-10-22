@@ -31,3 +31,18 @@ class LetterCreate(BaseModel):
 class LetterCreated(BaseModel):
     id: UUID
     deliver_at: datetime
+
+
+class CurrentUser(BaseModel):
+    id: UUID
+
+
+class LetterOut(BaseModel):
+    id: UUID
+    recipient: str
+    body: str
+    deliver_at: datetime
+    timezone: str
+    status: str
+    created_at: datetime
+    editable_until: datetime

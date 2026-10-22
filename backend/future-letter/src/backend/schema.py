@@ -17,10 +17,12 @@ class Letter(Base):
             "status IN ('pending', 'queued', 'sent', 'failed')", name="letters_status_check"
         ),
         Index("letters_due_idx", "deliver_at", postgresql_where=text("status = 'pending'")),
+        Index("letters_owner_idx", "owner_id", "created_at"),
         Index("letters_queued_idx", "id", postgresql_where=text("status = 'queued'")),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=text("gen_random_uuid()"))
+    owner_id: Mapped[UUID | None]
     recipient: Mapped[str]
     body: Mapped[str]
     deliver_at: Mapped[datetime]

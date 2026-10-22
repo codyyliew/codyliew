@@ -7,9 +7,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from backend.api import EDIT_GRACE, app
+from backend.api import EDIT_GRACE, create_app
+from backend.auth import current_user
 from backend.db import make_engine
 from backend.migrate import main as migrate
+from backend.models import CurrentUser
 from backend.scheduler import enqueue_due
 from backend.schema import Letter
 from backend.worker import process_one
@@ -54,8 +56,21 @@ def test_due_letter_flows_to_sent(engine):
     assert statuses(engine) == ["sent", "pending"]
 
 
-def make_client(engine) -> TestClient:
+OWNER = CurrentUser(id=uuid4())
+STRANGER = CurrentUser(id=uuid4())
+
+
+@pytest.fixture(autouse=True)
+def settings_env(monkeypatch):
+    monkeypatch.setenv("TRUSTED_ORIGIN", "http://site.test")
+    monkeypatch.setenv("AUTH_INTERNAL_URL", "http://auth.test")
+
+
+def make_client(engine, user: CurrentUser | None = OWNER) -> TestClient:
+    app = create_app()
     app.state.engine = engine
+    if user is not None:
+        app.dependency_overrides[current_user] = lambda: user
     return TestClient(app)
 
 
@@ -107,3 +122,31 @@ def test_unknown_letter_is_not_found(engine):
     client = make_client(engine)
     assert client.put(f"/letters/{uuid4()}", json=payload()).status_code == 404
     assert client.delete(f"/letters/{uuid4()}").status_code == 404
+
+
+def test_create_requires_login(engine):
+    assert make_client(engine, user=None).post("/letters", json=payload()).status_code == 401
+    assert statuses(engine) == []
+
+
+def test_create_rejects_untrusted_origin(engine):
+    client = make_client(engine)
+    response = client.post("/letters", json=payload(), headers={"origin": "http://evil.test"})
+    assert response.status_code == 403
+    assert statuses(engine) == []
+
+
+def test_list_returns_only_own_letters_newest_first(engine):
+    owner = make_client(engine)
+    first = owner.post("/letters", json=payload(body="first")).json()["id"]
+    second = owner.post("/letters", json=payload(body="second")).json()["id"]
+    make_client(engine, STRANGER).post("/letters", json=payload(body="theirs"))
+    letters = owner.get("/letters").json()
+    assert [letter["id"] for letter in letters] == [second, first]
+    assert letters[0]["status"] == "pending"
+    created_at = datetime.fromisoformat(letters[0]["created_at"])
+    assert datetime.fromisoformat(letters[0]["editable_until"]) == created_at + EDIT_GRACE
+
+
+def test_list_requires_login(engine):
+    assert make_client(engine, user=None).get("/letters").status_code == 401
