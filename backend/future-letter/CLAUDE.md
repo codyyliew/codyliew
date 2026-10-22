@@ -4,7 +4,7 @@ Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings
 
 ## Layout (`src/backend/`)
 
-- `api.py`: FastAPI app. Engine is created in `lifespan` and stored on `app.state`. Routes: `GET /healthz`, `POST /letters`.
+- `api.py`: FastAPI app. Engine is created in `lifespan` and stored on `app.state`. Routes: `GET /healthz`, `POST /letters`, `PUT /letters/{id}` and `DELETE /letters/{id}`. The last two work only while the letter is `pending` and within `EDIT_GRACE` (30 minutes from `created_at`); the id is the only credential; 404 unknown id, 409 sealed.
 - `models.py`: pydantic request/response models and validation (`LetterCreate`, `LetterCreated`).
 - `schema.py`: SQLAlchemy `Letter` table. Source of truth for the DB.
 - `scheduler.py`: loop; claims due `pending` rows with `FOR UPDATE SKIP LOCKED` and sets `queued`.
