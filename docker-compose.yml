@@ -117,8 +117,12 @@ services:
         condition: service_completed_successfully
 
   letters-web:
-    build: ./frontend/future-letter
+    build:
+      context: ./frontend/future-letter
+      args:
+        NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
     environment:
+      NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
       AUTH_INTERNAL_URL: http://auth-api:8000
       LOGIN_BASE_URL: ${LOGIN_BASE_URL:-http://localtest.me:3000}
     ports:

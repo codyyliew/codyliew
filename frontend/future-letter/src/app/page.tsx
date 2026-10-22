@@ -1,11 +1,11 @@
-import Image from "next/image";
+import NewLetterForm from "@/components/NewLetterForm";
 
 export default function Home() {
   return (
     <main>
-      <Image src="/logo.png" alt="Message in a bottle" width={96} height={96} priority />
-      <h1>msg for the future</h1>
-      <p>Coming soon.</p>
+      <h1>Write to the future</h1>
+      <p className="hint">To someone else, or to yourself, later.</p>
+      <NewLetterForm />
     </main>
   );
 }
