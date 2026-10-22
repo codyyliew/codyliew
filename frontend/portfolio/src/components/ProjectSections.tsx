@@ -17,15 +17,7 @@ export function LearnedSection({ project }: { project: Project }) {
   return (
     <section className="site-section">
       <h2 className="site-label">What I learned</h2>
-      {project.learned.length > 0 ? (
-        <ol className="site-timeline">
-          <li className="site-timeline-item">
-            <div className="site-card">
-              <p className="site-card-body">{project.learned}</p>
-            </div>
-          </li>
-        </ol>
-      ) : <Placeholder project={project} />}
+      {project.learned.length > 0 ? <p className="site-card-body">{project.learned}</p> : <Placeholder project={project} />}
     </section>
   );
 }

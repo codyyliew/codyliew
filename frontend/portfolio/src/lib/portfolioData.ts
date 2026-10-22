@@ -103,10 +103,10 @@ export const projects: Project[] = [
     description: "Write a letter to your future self and have it delivered on the date you choose.",
     liveUrl: process.env.NEXT_PUBLIC_LETTERS_URL,
     requiresLogin: true,
-    stack: ["Next.js", "FastAPI", "PostgreSQL", "Docker"],
+    stack: ["Next.js", "React", "TypeScript", "FastAPI", "Python", "SQLAlchemy", "Alembic", "Pydantic", "PostgreSQL", "Docker", "GitHub Actions"],
     diagram: "/projects/future-letter-architecture.svg",
     why: "It started with a childhood idea, writing a letter to my future self and opening it ten years later. I wanted to see whether the person I became would match the person I once imagined. This project brings that experience into the digital age, giving people a way to preserve their thoughts, ambitions, and hopes today, so they can reconnect with them in the future.",
-    learned: "",
+    learned: "I learned that a queue is mostly about what happens when things go wrong. Splitting a scheduler (finds due letters) from a worker (sends them) means a slow email can't hold up everything else. Letting several workers race for the same rows taught me FOR UPDATE SKIP LOCKED, which gives each letter exactly one winner and never a double send. For now the queue lives in Postgres, because the database was already there, and RabbitMQ is the next step. Time taught me the most: the system acts on a UTC moment, and the user's timezone is only for showing them their own words back.",
     how: [],
   },
   {
