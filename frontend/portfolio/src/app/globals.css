@@ -100,7 +100,7 @@ body {
 }
 
 .site-nav-dropdown-trigger:hover,
-.site-nav-dropdown:focus-within .site-nav-dropdown-trigger {
+.site-nav-dropdown[data-open="true"] .site-nav-dropdown-trigger {
   color: var(--site-text);
 }
 
@@ -126,8 +126,7 @@ body {
   height: 0.75rem;
 }
 
-.site-nav-dropdown:hover .site-nav-dropdown-panel,
-.site-nav-dropdown:focus-within .site-nav-dropdown-panel {
+.site-nav-dropdown[data-open="true"] .site-nav-dropdown-panel {
   display: block;
 }
 
