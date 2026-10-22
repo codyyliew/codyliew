@@ -23,7 +23,7 @@ export function useTimeline() {
     ({ isAdmin: nextIsAdmin, result }: TimelineView) => {
       setIsAdmin(nextIsAdmin);
       if (result === "signed-out") {
-        router.replace("/login");
+        router.replace("/login?next=%2Ftimeline");
       } else {
         setState(result);
       }
