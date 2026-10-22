@@ -79,18 +79,18 @@ export const products = [
 
 export type ProjectStatus = "live" | "planned";
 
-export type LearnedEntry = { date: string; title: string; body: string };
-
 export type Project = {
   slug: string;
   name: string;
   status: ProjectStatus;
   description: string;
+  logo?: string;
   liveUrl?: string;
   requiresLogin: boolean;
   stack: string[];
-  why: string[];
-  learned: LearnedEntry[];
+  diagram?: string;
+  why: string;
+  learned: string;
   how: string[];
 };
 
@@ -99,12 +99,14 @@ export const projects: Project[] = [
     slug: "future-letter",
     name: "future-letter",
     status: "live",
+    logo: "/projects/future-letter.png",
     description: "Write a letter to your future self and have it delivered on the date you choose.",
     liveUrl: process.env.NEXT_PUBLIC_LETTERS_URL,
     requiresLogin: true,
     stack: ["Next.js", "FastAPI", "PostgreSQL", "Docker"],
-    why: [],
-    learned: [],
+    diagram: "/projects/future-letter-architecture.svg",
+    why: "It started with a childhood idea, writing a letter to my future self and opening it ten years later. I wanted to see whether the person I became would match the person I once imagined. This project brings that experience into the digital age, giving people a way to preserve their thoughts, ambitions, and hopes today, so they can reconnect with them in the future.",
+    learned: "",
     how: [],
   },
   {
@@ -115,8 +117,8 @@ export const projects: Project[] = [
       "An agent that answers questions about Malaysian government services or routes you to the right site.",
     requiresLogin: true,
     stack: ["LangGraph", "Langfuse"],
-    why: [],
-    learned: [],
+    why: "",
+    learned: "",
     how: [],
   },
   {
@@ -126,8 +128,8 @@ export const projects: Project[] = [
     description: "OCR and an LLM on receipts and statements to give insights into spending.",
     requiresLogin: true,
     stack: ["OCR", "LLM"],
-    why: [],
-    learned: [],
+    why: "",
+    learned: "",
     how: [],
   },
 ];

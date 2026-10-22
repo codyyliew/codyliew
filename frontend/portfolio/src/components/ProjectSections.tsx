@@ -8,9 +8,7 @@ export function WhySection({ project }: { project: Project }) {
   return (
     <section className="site-section">
       <h2 className="site-label">Why I built it</h2>
-      {project.why.length > 0
-        ? project.why.map((paragraph) => <p key={paragraph} className="site-card-body">{paragraph}</p>)
-        : <Placeholder project={project} />}
+      {project.why.length > 0 ? <p className="site-card-body">{project.why}</p> : <Placeholder project={project} />}
     </section>
   );
 }
@@ -21,15 +19,11 @@ export function LearnedSection({ project }: { project: Project }) {
       <h2 className="site-label">What I learned</h2>
       {project.learned.length > 0 ? (
         <ol className="site-timeline">
-          {project.learned.map((entry) => (
-            <li key={`${entry.date}-${entry.title}`} className="site-timeline-item">
-              <div className="site-card">
-                <span className="site-timeline-badge">{entry.date}</span>
-                <h3 className="site-project-name">{entry.title}</h3>
-                <p className="site-card-body">{entry.body}</p>
-              </div>
-            </li>
-          ))}
+          <li className="site-timeline-item">
+            <div className="site-card">
+              <p className="site-card-body">{project.learned}</p>
+            </div>
+          </li>
         </ol>
       ) : <Placeholder project={project} />}
     </section>
@@ -40,6 +34,13 @@ export function HowSection({ project }: { project: Project }) {
   return (
     <section className="site-section">
       <h2 className="site-label">How it works</h2>
+      {project.diagram ? (
+        <img
+          className="project-diagram"
+          src={project.diagram}
+          alt={`${project.name} architecture`}
+        />
+      ) : null}
       {project.how.map((paragraph) => <p key={paragraph} className="site-card-body">{paragraph}</p>)}
       <ul className="site-chips project-stack">
         {project.stack.map((tech) => <li key={tech} className="site-chip">{tech}</li>)}

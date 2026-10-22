@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import ProjectFacts from "@/components/ProjectFacts";
 import ProjectHero from "@/components/ProjectHero";
 import { HowSection, LearnedSection, WhySection } from "@/components/ProjectSections";
 import { projects } from "@/lib/portfolioData";
@@ -18,10 +17,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <article className="project-page">
       <ProjectHero project={project} />
-      <ProjectFacts project={project} />
       <WhySection project={project} />
-      <LearnedSection project={project} />
       <HowSection project={project} />
+      <LearnedSection project={project} />
     </article>
   );
 }
