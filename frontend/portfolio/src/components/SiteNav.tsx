@@ -20,6 +20,9 @@ export default function SiteNav() {
   const canSeeTimeline = user?.roles.timeline === "friend" || user?.roles.timeline === "admin";
 
   const current = (href: string) => (pathname === href ? "page" : undefined);
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const authHref = (href: string) =>
+    isAuthPage ? href : `${href}?next=${encodeURIComponent(pathname)}`;
 
   return (
     <nav className="site-nav">
@@ -36,8 +39,8 @@ export default function SiteNav() {
           {user && <UserMenu user={user} />}
           {user === null && (
             <>
-              <Link href="/login" aria-current={current("/login")}>Log in</Link>
-              <Link href="/signup" aria-current={current("/signup")} className="site-nav-cta">
+              <Link href={authHref("/login")} aria-current={current("/login")}>Log in</Link>
+              <Link href={authHref("/signup")} aria-current={current("/signup")} className="site-nav-cta">
                 Sign up
               </Link>
             </>
