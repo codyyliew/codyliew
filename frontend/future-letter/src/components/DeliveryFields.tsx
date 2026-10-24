@@ -4,10 +4,10 @@ import { dateMonthsFromNow } from "@/lib/deliver-at";
 import type { LetterFields } from "@/lib/use-letter-form";
 
 const QUICK_PICKS = [
-  { label: "1 month", months: 1 },
-  { label: "6 months", months: 6 },
   { label: "1 year", months: 12 },
+  { label: "3 years", months: 36 },
   { label: "5 years", months: 60 },
+  { label: "10 years", months: 120 },
 ];
 
 type Props = {
