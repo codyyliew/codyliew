@@ -1,4 +1,4 @@
-.site-nav {
+:root {
   --site-bg: #0a0a0a;
   --site-surface: #111111;
   --site-border: #1f1f1f;
@@ -6,12 +6,26 @@
   --site-muted: #888888;
   --site-chip: #1a1a1a;
   --site-accent: #10b981;
+  --site-nav-bg: rgba(10, 10, 10, 0.9);
+}
 
+:root[data-theme="light"] {
+  --site-bg: #dce9e1;
+  --site-surface: #f1f7f3;
+  --site-border: #b4c9bc;
+  --site-text: #0e2820;
+  --site-muted: #3f5a4e;
+  --site-chip: #dfece4;
+  --site-accent: #0a7a55;
+  --site-nav-bg: rgba(246, 249, 247, 0.92);
+}
+
+.site-nav {
   position: sticky;
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--site-border);
-  background-color: rgba(10, 10, 10, 0.9);
+  background-color: var(--site-nav-bg);
   backdrop-filter: blur(4px);
 }
 
@@ -107,4 +121,28 @@
 .site-nav-links .user-menu-item:hover {
   background-color: var(--site-border);
   color: var(--site-accent);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--site-muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.theme-toggle:hover {
+  background-color: var(--site-chip);
+  color: var(--site-text);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
 }
