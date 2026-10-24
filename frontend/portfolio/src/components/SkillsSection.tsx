@@ -32,7 +32,7 @@ export default function SkillsSection() {
 
   return (
     <section id="skills" className="site-section">
-      <h3 className="site-label">Technical Skills</h3>
+      <h3 className="site-label">Technical skills</h3>
       <p className="site-hint">Click a skill to see what I&apos;ve done with it.</p>
       <div className="site-grid">
         {skillGroups.map((group) => (
