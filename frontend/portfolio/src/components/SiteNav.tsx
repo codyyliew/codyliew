@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ProjectsDropdown from "@/components/ProjectsDropdown";
+import ThemeToggle from "@/components/ThemeToggle";
 import UserMenu from "@/components/UserMenu";
 import { fetchCurrentUser, type AuthUser } from "@/lib/authApi";
 
@@ -36,6 +37,7 @@ export default function SiteNav() {
           )}
         </div>
         <div className="site-nav-links site-nav-auth">
+          <ThemeToggle />
           {user && <UserMenu user={user} />}
           {user === null && (
             <>
