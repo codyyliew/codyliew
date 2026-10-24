@@ -11,6 +11,17 @@ export function toDeliverySlot(moment: Date): DeliverySlot {
   };
 }
 
+export function formatSlot(slot: DeliverySlot): string {
+  return new Date(`${slot.date}T${slot.time}`).toLocaleString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function toDeliverAt(slot: DeliverySlot): string {
   return new Date(`${slot.date}T${slot.time}`).toISOString();
 }

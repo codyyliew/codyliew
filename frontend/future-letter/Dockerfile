@@ -5,6 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 ARG NEXT_PUBLIC_LETTERS_API_URL
+ARG NEXT_PUBLIC_COOKIE_DOMAIN
 RUN pnpm build
 
 FROM node:22-alpine

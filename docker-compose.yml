@@ -121,6 +121,7 @@ services:
       context: ./frontend/future-letter
       args:
         NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
+        NEXT_PUBLIC_COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
     environment:
       NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
       AUTH_INTERNAL_URL: http://auth-api:8000
@@ -137,6 +138,7 @@ services:
         NEXT_PUBLIC_TIMELINE_API_URL: ${NEXT_PUBLIC_TIMELINE_API_URL:-http://timeline.localtest.me:8083}
         NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN: ${NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN:-localtest.me}
         NEXT_PUBLIC_LETTERS_URL: ${NEXT_PUBLIC_LETTERS_URL:-http://letters.localtest.me:3001}
+        NEXT_PUBLIC_COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
     ports:
       - "3000:80"
     restart: unless-stopped

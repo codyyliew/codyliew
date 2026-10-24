@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/ThemeToggle";
 import UserMenu from "@/components/UserMenu";
 
 type SiteNavProps = { portfolioUrl: string; email: string | null };
@@ -21,6 +22,7 @@ export default function SiteNav({ portfolioUrl, email }: SiteNavProps) {
           <Link href="/history" aria-current={pathname === "/history" ? "page" : undefined}>
             History
           </Link>
+          <ThemeToggle />
           {email && <UserMenu email={email} portfolioUrl={portfolioUrl} />}
         </div>
       </div>
