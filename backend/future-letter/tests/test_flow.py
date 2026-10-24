@@ -51,9 +51,24 @@ def test_due_letter_flows_to_sent(engine):
     insert(engine, timedelta(days=1))
     assert enqueue_due(engine, 100) == 1
     assert statuses(engine) == ["queued", "pending"]
-    assert process_one(engine, 5) is True
-    assert process_one(engine, 5) is False
+    sent: list[tuple[str, str]] = []
+    assert process_one(engine, 5, lambda recipient, body: sent.append((recipient, body))) is True
+    assert process_one(engine, 5, lambda recipient, body: sent.append((recipient, body))) is False
     assert statuses(engine) == ["sent", "pending"]
+    assert sent == [("me@example.com", "hi")]
+
+
+def test_failed_send_retries_then_fails(engine):
+    insert(engine, timedelta(minutes=-1))
+    enqueue_due(engine, 100)
+
+    def refuse(recipient: str, body: str) -> None:
+        raise ConnectionRefusedError
+
+    assert process_one(engine, 2, refuse) is True
+    assert statuses(engine) == ["queued"]
+    assert process_one(engine, 2, refuse) is True
+    assert statuses(engine) == ["failed"]
 
 
 OWNER = CurrentUser(id=uuid4())

@@ -35,11 +35,19 @@ services:
     volumes:
       - ./backend/future-letter/src:/app/src
 
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
   letters-worker:
     command: ["uv", "tool", "run", "watchfiles", "/app/.venv/bin/python -m backend.worker", "/app/src"]
     environment: *python-dev
     volumes:
       - ./backend/future-letter/src:/app/src
+    depends_on:
+      - mailpit
 
   letters-web:
     image: node:22-alpine
