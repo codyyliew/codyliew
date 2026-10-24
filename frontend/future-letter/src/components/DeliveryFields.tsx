@@ -1,6 +1,6 @@
 "use client";
 
-import { dateMonthsFromNow } from "@/lib/deliver-at";
+import { dateMonthsFromNow, formatSlot } from "@/lib/deliver-at";
 import type { LetterFields } from "@/lib/use-letter-form";
 
 const QUICK_PICKS = [
@@ -18,6 +18,8 @@ type Props = {
 };
 
 export default function DeliveryFields({ date, time, timezone, onChange }: Props) {
+  const isReady = timezone !== "";
+
   return (
     <fieldset className="field">
       <legend>Deliver on</legend>
@@ -28,11 +30,18 @@ export default function DeliveryFields({ date, time, timezone, onChange }: Props
       </div>
       <div className="row">
         {QUICK_PICKS.map((pick) => (
-          <button key={pick.label} type="button" className="chip" onClick={() => onChange("date", dateMonthsFromNow(pick.months))}>
+          <button
+            key={pick.label}
+            type="button"
+            className="chip"
+            aria-pressed={isReady && dateMonthsFromNow(pick.months) === date}
+            onClick={() => onChange("date", dateMonthsFromNow(pick.months))}
+          >
             {pick.label}
           </button>
         ))}
       </div>
+      {isReady && date && time && <p className="arrival">Arrives {formatSlot({ date, time })}</p>}
     </fieldset>
   );
 }

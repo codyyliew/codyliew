@@ -9,7 +9,7 @@ export default function HistoryPage() {
     <main>
       <div className="row spread">
         <h1>Your letters</h1>
-        <Link href="/" className="link">+ New letter</Link>
+        <Link href="/" className="link">New letter</Link>
       </div>
       <HistoryList />
     </main>

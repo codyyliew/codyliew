@@ -15,11 +15,11 @@ export default function HistoryList() {
       </div>
     );
   }
-  if (letters === null) return <p className="hint">Loading…</p>;
+  if (letters === null) return <p className="hint">Loading your letters…</p>;
   if (letters.length === 0) {
     return (
-      <p>
-        No letters yet. <Link href="/" className="link">Write one.</Link>
+      <p className="lede">
+        Nothing scheduled yet. <Link href="/" className="link">Write your first letter.</Link>
       </p>
     );
   }

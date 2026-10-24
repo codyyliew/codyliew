@@ -18,21 +18,23 @@ export default function LetterRow({ letter, nowMs, onChanged }: Props) {
       onChanged();
     };
     return (
-      <li className="card">
+      <li className="card" data-state="open">
         <ComposeForm letter={letter} onSaved={finishEditing} onDismiss={() => setIsEditing(false)} />
       </li>
     );
   }
 
+  const state = status.isEditable ? "open" : letter.status;
+
   return (
-    <li className="card">
+    <li className="card" data-state={state}>
       <div className="row spread">
-        <strong>To: {letter.recipient}</strong>
+        <strong className="recipient">To {letter.recipient}</strong>
         <span className="hint">Arrives {formatArrival(letter)}</span>
       </div>
       <p className="letter-body">{letter.body}</p>
       <div className="row spread">
-        <span className="status">{status.label}</span>
+        <span className="status" data-state={state}>{status.label}</span>
         {status.isEditable && (
           <LetterActions letterId={letter.id} onEdit={() => setIsEditing(true)} onCancelled={onChanged} />
         )}
