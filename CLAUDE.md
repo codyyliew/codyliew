@@ -7,6 +7,7 @@ Monorepo: `frontend/*` (Next.js apps) and `backend/*` (FastAPI services). Comman
     browser ── portfolio (static) ──┬─ CORS + cookies ─> auth-api     ─> Postgres db `auth`
                                     └─ CORS + cookies ─> timeline-api ─> Postgres db `timeline`
     letters-web ── /auth/me + Cookie ─> auth-api       letters-api/scheduler/worker ─> db `letters`
+    letters-scheduler ── publishes due letter ids ─> RabbitMQ `letters.send` ─> letters-worker ─> SMTP
     timeline-api ── verifies the `access` JWT locally with the public key from auth-api `/.well-known/jwks.json`
 
 - One Postgres server, one database and role per backend. A service never reads another service's database; it calls its API or verifies its token.

@@ -7,9 +7,13 @@ class Settings(BaseSettings):
     auth_internal_url: str
     jwt_issuer: str = "auth-service"
     scheduler_interval_seconds: float = 60
-    worker_interval_seconds: float = 5
     batch_size: int = 100
     max_attempts: int = 5
+
+
+class BrokerSettings(BaseSettings):
+    rabbitmq_url: str
+    retry_base_seconds: float = 30
 
 
 class SmtpSettings(BaseSettings):
@@ -23,6 +27,10 @@ class SmtpSettings(BaseSettings):
 
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]
+
+
+def get_broker_settings() -> BrokerSettings:
+    return BrokerSettings()  # type: ignore[call-arg]
 
 
 def get_smtp_settings() -> SmtpSettings:
