@@ -24,6 +24,7 @@ class Letter(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=text("gen_random_uuid()"))
     owner_id: Mapped[UUID | None]
     recipient: Mapped[str]
+    subject: Mapped[str]
     body: Mapped[str]
     deliver_at: Mapped[datetime]
     timezone: Mapped[str]

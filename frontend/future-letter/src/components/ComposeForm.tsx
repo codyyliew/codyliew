@@ -6,6 +6,7 @@ import { useLetterForm } from "@/lib/use-letter-form";
 import DeliveryFields from "./DeliveryFields";
 
 const MAX_BODY_LENGTH = 20_000;
+const MAX_SUBJECT_LENGTH = 200;
 
 type Props = { letter?: Letter; onSaved: () => void; onDismiss?: () => void };
 
@@ -22,6 +23,10 @@ export default function ComposeForm({ letter, onSaved, onDismiss }: Props) {
       <label className="field">
         <span>To</span>
         <input type="email" required value={fields.recipient} onChange={(event) => updateField("recipient", event.target.value)} />
+      </label>
+      <label className="field">
+        <span>Subject</span>
+        <input type="text" required maxLength={MAX_SUBJECT_LENGTH} value={fields.subject} onChange={(event) => updateField("subject", event.target.value)} />
       </label>
       <DeliveryFields date={fields.date} time={fields.time} timezone={timezone} onChange={updateField} />
       <label className="field">

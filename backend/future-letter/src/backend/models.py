@@ -7,9 +7,19 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 class LetterCreate(BaseModel):
     recipient: EmailStr
+    subject: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=20_000)
     deliver_at: datetime
     timezone: str
+
+    @field_validator("subject")
+    @classmethod
+    def single_line_subject(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("subject must not be blank")
+        if "\r" in v or "\n" in v:
+            raise ValueError("subject must be a single line")
+        return v
 
     @field_validator("timezone")
     @classmethod
@@ -40,6 +50,7 @@ class CurrentUser(BaseModel):
 class LetterOut(BaseModel):
     id: UUID
     recipient: str
+    subject: str
     body: str
     deliver_at: datetime
     timezone: str

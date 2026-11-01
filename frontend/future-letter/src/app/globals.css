@@ -250,6 +250,13 @@ button.danger {
   overflow-wrap: anywhere;
 }
 
+.letter-subject {
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
 .letter-body {
   display: -webkit-box;
   -webkit-line-clamp: 3;

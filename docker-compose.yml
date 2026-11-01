@@ -110,7 +110,14 @@ services:
   letters-worker:
     build: ./backend/future-letter
     command: ["python", "-m", "backend.worker"]
-    environment: *letters-env
+    environment:
+      <<: *letters-env
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
     restart: unless-stopped
     depends_on:
       letters-migrate:
