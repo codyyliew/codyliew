@@ -3,14 +3,21 @@ import { toDeliverAt, toDeliverySlot } from "./deliver-at";
 import { createLetter, describeFailure, updateLetter, type Letter } from "./letters-api";
 import { useBrowserTimeZone } from "./use-browser-time-zone";
 
-export type LetterFields = { recipient: string; body: string; date: string; time: string };
+export type LetterFields = {
+  recipient: string;
+  subject: string;
+  body: string;
+  date: string;
+  time: string;
+};
 
 const DEFAULT_TIME = "09:00";
+const DEFAULT_SUBJECT = "A letter from your past self";
 
 function initialFields(letter: Letter | undefined): LetterFields {
-  if (!letter) return { recipient: "", body: "", date: "", time: DEFAULT_TIME };
+  if (!letter) return { recipient: "", subject: DEFAULT_SUBJECT, body: "", date: "", time: DEFAULT_TIME };
   const { date, time } = toDeliverySlot(new Date(letter.deliver_at));
-  return { recipient: letter.recipient, body: letter.body, date, time };
+  return { recipient: letter.recipient, subject: letter.subject, body: letter.body, date, time };
 }
 
 export function useLetterForm(letter: Letter | undefined, onSaved: () => void) {
@@ -28,6 +35,7 @@ export function useLetterForm(letter: Letter | undefined, onSaved: () => void) {
     setError(null);
     const draft = {
       recipient: fields.recipient,
+      subject: fields.subject,
       body: fields.body,
       deliver_at: toDeliverAt(fields),
       timezone,

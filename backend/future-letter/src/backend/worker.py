@@ -16,14 +16,13 @@ log = logging.getLogger("worker")
 
 
 SMTP_TIMEOUT_SECONDS = 30
-SUBJECT = "A letter from your past self"
 
 
-def send_email(smtp: SmtpSettings, recipient: str, body: str) -> None:
+def send_email(smtp: SmtpSettings, recipient: str, subject: str, body: str) -> None:
     message = EmailMessage()
     message["From"] = smtp.smtp_from
     message["To"] = recipient
-    message["Subject"] = SUBJECT
+    message["Subject"] = subject
     message.set_content(body)
     with smtplib.SMTP(smtp.smtp_host, smtp.smtp_port, timeout=SMTP_TIMEOUT_SECONDS) as client:
         if smtp.smtp_starttls:
@@ -33,7 +32,7 @@ def send_email(smtp: SmtpSettings, recipient: str, body: str) -> None:
         client.send_message(message)
 
 
-def process_one(engine: Engine, max_attempts: int, send: Callable[[str, str], None]) -> bool:
+def process_one(engine: Engine, max_attempts: int, send: Callable[[str, str, str], None]) -> bool:
     next_queued = (
         select(Letter)
         .where(Letter.status == "queued")
@@ -46,7 +45,7 @@ def process_one(engine: Engine, max_attempts: int, send: Callable[[str, str], No
         if letter is None:
             return False
         try:
-            send(letter.recipient, letter.body)
+            send(letter.recipient, letter.subject, letter.body)
         except Exception:
             log.exception("send failed for %s", letter.id)
             letter.attempts += 1

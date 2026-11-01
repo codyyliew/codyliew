@@ -34,6 +34,7 @@ def insert(engine, offset: timedelta) -> None:
         session.add(
             Letter(
                 recipient="me@example.com",
+                subject="For later",
                 body="hi",
                 deliver_at=datetime.now(UTC) + offset,
                 timezone="UTC",
@@ -51,18 +52,22 @@ def test_due_letter_flows_to_sent(engine):
     insert(engine, timedelta(days=1))
     assert enqueue_due(engine, 100) == 1
     assert statuses(engine) == ["queued", "pending"]
-    sent: list[tuple[str, str]] = []
-    assert process_one(engine, 5, lambda recipient, body: sent.append((recipient, body))) is True
-    assert process_one(engine, 5, lambda recipient, body: sent.append((recipient, body))) is False
+    sent: list[tuple[str, str, str]] = []
+
+    def record(recipient: str, subject: str, body: str) -> None:
+        sent.append((recipient, subject, body))
+
+    assert process_one(engine, 5, record) is True
+    assert process_one(engine, 5, record) is False
     assert statuses(engine) == ["sent", "pending"]
-    assert sent == [("me@example.com", "hi")]
+    assert sent == [("me@example.com", "For later", "hi")]
 
 
 def test_failed_send_retries_then_fails(engine):
     insert(engine, timedelta(minutes=-1))
     enqueue_due(engine, 100)
 
-    def refuse(recipient: str, body: str) -> None:
+    def refuse(recipient: str, subject: str, body: str) -> None:
         raise ConnectionRefusedError
 
     assert process_one(engine, 2, refuse) is True
@@ -92,6 +97,7 @@ def make_client(engine, user: CurrentUser | None = OWNER) -> TestClient:
 def payload(**overrides) -> dict[str, str]:
     letter = {
         "recipient": "me@example.com",
+        "subject": "For later",
         "body": "hi",
         "deliver_at": (datetime.now(UTC) + timedelta(days=1)).isoformat(),
         "timezone": "UTC",
@@ -108,9 +114,11 @@ def age(engine, letter_id: str, by: timedelta) -> None:
 def test_letter_is_editable_and_cancellable_within_grace(engine):
     client = make_client(engine)
     letter_id = client.post("/letters", json=payload()).json()["id"]
-    assert client.put(f"/letters/{letter_id}", json=payload(body="fixed")).status_code == 200
+    fixed = payload(subject="Renamed", body="fixed")
+    assert client.put(f"/letters/{letter_id}", json=fixed).status_code == 200
     with Session(engine) as session:
-        assert session.get(Letter, UUID(letter_id)).body == "fixed"
+        letter = session.get(Letter, UUID(letter_id))
+        assert (letter.subject, letter.body) == ("Renamed", "fixed")
     assert client.delete(f"/letters/{letter_id}").status_code == 204
     assert statuses(engine) == []
 
@@ -159,6 +167,7 @@ def test_list_returns_only_own_letters_newest_first(engine):
     letters = owner.get("/letters").json()
     assert [letter["id"] for letter in letters] == [second, first]
     assert letters[0]["status"] == "pending"
+    assert letters[0]["subject"] == "For later"
     created_at = datetime.fromisoformat(letters[0]["created_at"])
     assert datetime.fromisoformat(letters[0]["editable_until"]) == created_at + EDIT_GRACE
 

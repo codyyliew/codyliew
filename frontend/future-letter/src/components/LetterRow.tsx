@@ -32,6 +32,7 @@ export default function LetterRow({ letter, nowMs, onChanged }: Props) {
         <strong className="recipient">To {letter.recipient}</strong>
         <span className="hint">Arrives {formatArrival(letter)}</span>
       </div>
+      <p className="letter-subject">{letter.subject}</p>
       <p className="letter-body">{letter.body}</p>
       <div className="row spread">
         <span className="status" data-state={state}>{status.label}</span>

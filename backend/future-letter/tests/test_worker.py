@@ -42,12 +42,13 @@ def test_send_email_builds_message_without_tls_or_login():
     smtp = SmtpSettings(
         smtp_host="mailpit", smtp_port=1025, smtp_from="letters@site.test", smtp_starttls=False
     )
-    worker.send_email(smtp, "you@example.com", "hello future")
+    worker.send_email(smtp, "you@example.com", "Open me in 2030", "hello future")
     client = FakeSmtp.instances[0]
     assert client.address == ("mailpit", 1025)
     assert client.calls == []
     assert client.message["To"] == "you@example.com"
     assert client.message["From"] == "letters@site.test"
+    assert client.message["Subject"] == "Open me in 2030"
     assert client.message.get_content().strip() == "hello future"
 
 
@@ -55,5 +56,5 @@ def test_send_email_uses_starttls_and_login_when_configured():
     smtp = SmtpSettings(
         smtp_host="smtp.example.com", smtp_from="a@b.test", smtp_user="u", smtp_password="p"
     )
-    worker.send_email(smtp, "you@example.com", "x")
+    worker.send_email(smtp, "you@example.com", "s", "x")
     assert FakeSmtp.instances[0].calls == ["starttls", "login:u:p"]

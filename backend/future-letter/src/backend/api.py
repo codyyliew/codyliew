@@ -52,6 +52,7 @@ def to_letter_out(letter: Letter) -> LetterOut:
     return LetterOut(
         id=letter.id,
         recipient=letter.recipient,
+        subject=letter.subject,
         body=letter.body,
         deliver_at=letter.deliver_at,
         timezone=letter.timezone,

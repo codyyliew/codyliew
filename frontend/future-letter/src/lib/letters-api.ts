@@ -3,6 +3,7 @@ export type LetterStatus = "pending" | "queued" | "sent" | "failed";
 export type Letter = {
   id: string;
   recipient: string;
+  subject: string;
   body: string;
   deliver_at: string;
   timezone: string;
@@ -13,6 +14,7 @@ export type Letter = {
 
 export type LetterDraft = {
   recipient: string;
+  subject: string;
   body: string;
   deliver_at: string;
   timezone: string;
