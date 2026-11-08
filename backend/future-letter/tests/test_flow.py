@@ -14,7 +14,7 @@ from backend.migrate import main as migrate
 from backend.models import CurrentUser
 from backend.scheduler import enqueue_due
 from backend.schema import Letter
-from backend.worker import process_one
+from backend.worker import Outcome, deliver
 
 pytestmark = pytest.mark.skipif("DATABASE_URL" not in os.environ, reason="needs Postgres")
 
@@ -47,33 +47,67 @@ def statuses(engine) -> list[str]:
         return list(session.scalars(select(Letter.status).order_by(Letter.deliver_at)))
 
 
-def test_due_letter_flows_to_sent(engine):
+def queue_due(engine) -> list[UUID]:
+    published: list[UUID] = []
+    enqueue_due(engine, 100, published.extend)
+    return published
+
+
+def test_due_letter_is_published_then_sent(engine):
     insert(engine, timedelta(minutes=-1))
     insert(engine, timedelta(days=1))
-    assert enqueue_due(engine, 100) == 1
+    published = queue_due(engine)
+    assert len(published) == 1
     assert statuses(engine) == ["queued", "pending"]
     sent: list[tuple[str, str, str]] = []
 
     def record(recipient: str, subject: str, body: str) -> None:
         sent.append((recipient, subject, body))
 
-    assert process_one(engine, 5, record) is True
-    assert process_one(engine, 5, record) is False
+    assert deliver(engine, published[0], 5, record, [].append) is Outcome.SENT
     assert statuses(engine) == ["sent", "pending"]
     assert sent == [("me@example.com", "For later", "hi")]
 
 
+def test_failed_publish_leaves_letter_pending(engine):
+    insert(engine, timedelta(minutes=-1))
+
+    def refuse(letter_ids: list[UUID]) -> None:
+        raise ConnectionRefusedError
+
+    with pytest.raises(ConnectionRefusedError):
+        enqueue_due(engine, 100, refuse)
+    assert statuses(engine) == ["pending"]
+
+
+def test_redelivered_letter_is_skipped(engine):
+    insert(engine, timedelta(minutes=-1))
+    [letter_id] = queue_due(engine)
+    sent: list[str] = []
+
+    def record(recipient: str, subject: str, body: str) -> None:
+        sent.append(recipient)
+
+    assert deliver(engine, letter_id, 5, record, [].append) is Outcome.SENT
+    assert deliver(engine, letter_id, 5, record, [].append) is Outcome.SKIPPED
+    assert deliver(engine, uuid4(), 5, record, [].append) is Outcome.SKIPPED
+    assert sent == ["me@example.com"]
+
+
 def test_failed_send_retries_then_fails(engine):
     insert(engine, timedelta(minutes=-1))
-    enqueue_due(engine, 100)
+    [letter_id] = queue_due(engine)
+    retries: list[int] = []
 
     def refuse(recipient: str, subject: str, body: str) -> None:
         raise ConnectionRefusedError
 
-    assert process_one(engine, 2, refuse) is True
+    assert deliver(engine, letter_id, 3, refuse, retries.append) is Outcome.RETRY
+    assert deliver(engine, letter_id, 3, refuse, retries.append) is Outcome.RETRY
     assert statuses(engine) == ["queued"]
-    assert process_one(engine, 2, refuse) is True
+    assert deliver(engine, letter_id, 3, refuse, retries.append) is Outcome.FAILED
     assert statuses(engine) == ["failed"]
+    assert retries == [1, 2]
 
 
 OWNER = CurrentUser(id=uuid4())

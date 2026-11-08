@@ -12,6 +12,8 @@ Monorepo for the main site and its backend services. Each service owns its own d
 
 One Postgres container (`infra/postgres/init.sh`) hosts a separate database and role per backend: `auth`, `timeline`, `letters`.
 
+RabbitMQ carries future-letter deliveries. In dev its management UI is at http://localhost:15672 (user `letters`, password `RABBITMQ_PASSWORD` from `.env`).
+
 ## Run
 
     make              # dev: creates .env, generates the JWT key, builds, starts with hot reload
