@@ -6,6 +6,10 @@ x-auth-env: &auth-env
   COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
   TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:-http://localtest.me:3000}
   JWT_PRIVATE_KEY_B64: ${JWT_PRIVATE_KEY_B64}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8081/auth/google/callback}
+  AUTH_PUBLIC_URL: ${AUTH_PUBLIC_URL:-http://auth.localtest.me:8081}
 
 x-timeline-env: &timeline-env
   DATABASE_URL: postgresql+psycopg://timeline:${TIMELINE_DB_PASSWORD}@postgres:5432/timeline
