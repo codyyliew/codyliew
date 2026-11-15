@@ -30,3 +30,14 @@ class Jwk(BaseModel):
 
 class Jwks(BaseModel):
     keys: list[Jwk]
+
+
+class GoogleTokenResponse(BaseModel):
+    id_token: str
+
+
+class GoogleIdTokenClaims(BaseModel):
+    sub: str
+    email: EmailStr
+    email_verified: bool
+    nonce: str

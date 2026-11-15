@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     jwt_private_key_b64: str
     jwt_issuer: str = "auth-service"
     access_ttl_minutes: int = 15
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str | None = None
+    auth_public_url: str | None = None
 
 
 def get_settings() -> Settings:

@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from backend.config import get_settings
 from backend.models import UserOut
-from backend.schema import AuthSession, User, UserAppRole
+from backend.oauth import ProviderIdentity
+from backend.schema import AuthSession, OAuthIdentity, User, UserAppRole
 from backend.tokens import access_token_matches, issue_access_token
 
 SESSION_COOKIE = "session"
@@ -38,9 +39,27 @@ def hash_token(token: str) -> str:
 
 def authenticate(session: Session, email: str, password: str) -> User:
     user = session.scalars(select(User).where(User.email == email)).first()
-    is_valid = verify_password(user.password_hash if user else UNKNOWN_USER_HASH, password)
-    if user is None or not is_valid:
+    password_hash = user.password_hash if user is not None else None
+    is_valid = verify_password(password_hash or UNKNOWN_USER_HASH, password)
+    if password_hash is None or not is_valid:
         raise HTTPException(status_code=401, detail="invalid email or password")
+    return user
+
+
+def find_or_create_oauth_user(session: Session, provider: str, identity: ProviderIdentity) -> User:
+    linked = session.scalars(
+        select(User)
+        .join(OAuthIdentity, OAuthIdentity.user_id == User.id)
+        .where(OAuthIdentity.provider == provider, OAuthIdentity.subject == identity.subject)
+    ).first()
+    if linked is not None:
+        return linked
+    user = session.scalars(select(User).where(User.email == identity.email)).first()
+    if user is None:
+        user = User(email=identity.email, password_hash=None)
+        session.add(user)
+        session.flush()
+    session.add(OAuthIdentity(provider=provider, subject=identity.subject, user_id=user.id))
     return user
 
 
