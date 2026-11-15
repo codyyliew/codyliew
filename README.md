@@ -6,7 +6,7 @@ Monorepo for the main site and its backend services. Each service owns its own d
 |---|---|---|
 | `frontend/portfolio` | Main site (Next.js static export): portfolio, login, signup, timeline | 3000 |
 | `frontend/future-letter` | Future-letter web (Next.js) | 3001 |
-| `backend/auth-service` | Email + password auth, sessions, JWT issuing, per-app roles | 8081 |
+| `backend/auth-service` | Email + password and Google auth, sessions, JWT issuing, per-app roles | 8081 |
 | `backend/timeline-service` | Life timeline API (friends read, admins write) | 8083 |
 | `backend/future-letter` | Future-letter API, scheduler, worker | 8001 |
 
