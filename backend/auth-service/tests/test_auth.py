@@ -3,33 +3,16 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, update
+from conftest import TRUSTED_ORIGIN
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from backend.api import create_app
 from backend.db import make_engine
-from backend.migrate import main as migrate
 from backend.schema import AuthSession, User, UserAppRole
 
 pytestmark = pytest.mark.skipif("DATABASE_URL" not in os.environ, reason="needs Postgres")
 
 CREDENTIALS = {"email": "Me@Example.com", "password": "correct horse"}
-TRUSTED_ORIGIN = "http://auth.example.test"
-
-
-@pytest.fixture
-def client(monkeypatch):
-    monkeypatch.setenv("COOKIE_SECURE", "false")
-    monkeypatch.setenv("COOKIE_DOMAIN", ".example.test")
-    monkeypatch.setenv("TRUSTED_ORIGIN", TRUSTED_ORIGIN)
-    migrate()
-    engine = make_engine()
-    with Session(engine) as session, session.begin():
-        session.execute(delete(User))
-    engine.dispose()
-    with TestClient(create_app(), base_url=TRUSTED_ORIGIN) as test_client:
-        yield test_client
 
 
 def test_signup_signs_in_and_normalizes_email(client):
