@@ -757,6 +757,12 @@ body {
   color: var(--site-accent);
 }
 
+.auth-provider {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
 .auth-switch {
   font-size: 0.875rem;
   text-align: center;

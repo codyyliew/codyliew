@@ -33,6 +33,10 @@ export async function submitAuth(
   return response.json();
 }
 
+export function buildGoogleLoginUrl(next: string): string {
+  return authUrl(`/auth/google/start?next=${encodeURIComponent(next)}`);
+}
+
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
   const response = await fetch(authUrl("/auth/me"), { credentials: "include" });
   return response.ok ? response.json() : null;

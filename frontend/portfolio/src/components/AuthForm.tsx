@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { type AuthMode } from "@/lib/authApi";
+import { buildGoogleLoginUrl, type AuthMode } from "@/lib/authApi";
 import { resolveRedirect } from "@/lib/resolveRedirect";
 import { useAuthSubmit } from "@/lib/useAuthSubmit";
 
@@ -28,6 +28,8 @@ const COPY = {
   },
 } as const;
 
+const GOOGLE_ERROR_MESSAGE = "Google sign-in failed. Try again or use your email and password.";
+
 type AuthFieldProps = {
   label: string;
   type: "email" | "password";
@@ -47,12 +49,23 @@ function AuthField({ label, onChange, ...input }: AuthFieldProps) {
   );
 }
 
+function GoogleLoginLink({ redirectTo }: { redirectTo: string }) {
+  return (
+    <a className="auth-submit auth-submit-outline auth-provider" href={buildGoogleLoginUrl(redirectTo)}>
+      Continue with Google
+    </a>
+  );
+}
+
 export default function AuthForm({ mode }: { mode: AuthMode }) {
-  const next = useSearchParams().get("next");
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const redirectTo = resolveRedirect(next);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { errorMessage, isSubmitting, submit } = useAuthSubmit(mode, redirectTo);
+  const shownError =
+    errorMessage ?? (searchParams.get("error") === "google" ? GOOGLE_ERROR_MESSAGE : null);
   const copy = COPY[mode];
   const switchHref =
     next === null ? copy.switchHref : `${copy.switchHref}?next=${encodeURIComponent(next)}`;
@@ -74,10 +87,11 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
       <AuthField label="Password" type="password" autoComplete={copy.passwordAutoComplete}
         placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
         minLength={mode === "signup" ? 8 : 1} value={password} onChange={setPassword} />
-      {errorMessage && <p role="alert" className="auth-error">{errorMessage}</p>}
+      {shownError && <p role="alert" className="auth-error">{shownError}</p>}
       <button type="submit" className="auth-submit" disabled={isSubmitting}>
         {isSubmitting ? "Please wait…" : copy.title}
       </button>
+      <GoogleLoginLink redirectTo={redirectTo} />
       <p className="auth-switch">
         {copy.switchPrompt} <Link href={switchHref}>{copy.switchLabel}</Link>
       </p>
