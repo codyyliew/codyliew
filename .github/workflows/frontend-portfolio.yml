@@ -25,7 +25,10 @@ jobs:
           cache-dependency-path: frontend/portfolio/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm test
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
 
   image:
     runs-on: ubuntu-latest
