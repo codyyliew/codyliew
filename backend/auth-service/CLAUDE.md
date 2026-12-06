@@ -1,66 +1,28 @@
 # auth-service
 
-Backend-only auth API for the apps in this monorepo. Email + password, server-side sessions, JWT access tokens, per-app roles, cookies shared across subdomains. There is no UI here: the login pages live in `../../frontend/portfolio` and call this API. Commands and run steps are in `README.md`; do not duplicate them here.
+Backend-only auth API for every app in this monorepo: email + password, server-side sessions, EdDSA JWT access tokens, per-app roles, cookies shared across subdomains. There is no UI here; the login pages live in `../../frontend/portfolio`.
 
-## Architecture
+## Flow
 
-    browser (portfolio /login, static) ── CORS + credentials ──> auth-api (FastAPI :8000) ─> Postgres 17 (own database)
-    app servers (future-letter web) ── GET /auth/me + forwarded Cookie ──> auth-api
-    backends (timeline-service) ── verify the `access` JWT with GET /.well-known/jwks.json
+    browser (portfolio /login) ── CORS + credentials ──> auth-api (FastAPI :8000) ─> Postgres `auth`
+    letters-web server ── GET /auth/me + forwarded Cookie ──> auth-api ─> 200 {id, email, roles} | 401
+    timeline-api, letters-api ── GET /.well-known/jwks.json (cached) ──> auth-api
+                                  └─ verify the `access` cookie locally
 
-- This service owns the `users` and `auth_sessions` tables. No other service reads or writes them; consumers call `GET /auth/me` with the user's cookie.
+    login ─> session row (SHA-256 of the cookie token) ─> cookies `session` + `access`
+    GET /auth/me ─> slide the session ─> re-issue `access` if missing, half-expired or roles changed
+
+- Owns `users`, `auth_sessions` and `user_app_roles`. No other service reads them; consumers call `GET /auth/me` or verify `access`.
 - Other services reach it at `http://auth-api:8000` on the root compose network.
 
-## Cross-service rules
+## Rules
 
-- Routes have no prefix: `POST /auth/signup|login|logout`, `GET /auth/me`, `GET /healthz`.
-- Session cookie `session`: `HttpOnly`, `SameSite=Lax`, `Domain=COOKIE_DOMAIN` so every subdomain receives it. `Lax` treats sibling subdomains as same-site, so every state-changing route checks the `Origin` header against `TRUSTED_ORIGIN` (`require_trusted_origin`), and CORS allows credentials for `TRUSTED_ORIGIN` only. New POST routes must use the origin check.
-- Sessions slide: `GET /auth/me` extends `expires_at` and re-sets the cookie when under half of `SESSION_TTL_DAYS` (30) remains, never past `created_at + SESSION_MAX_DAYS` (90).
-- `TRUSTED_ORIGIN` is the origin of the site that hosts the login pages (the portfolio). Exactly one origin.
-- Roles are per app in `user_app_roles(user_id, app, role)`, set by hand in SQL, and returned as `roles: {app: role}` by `GET /auth/me` and in the `access` JWT. Consumers decide what a role allows; this service does not enforce roles.
-- Cookies: `session` (opaque, 30-day sliding) and `access` (EdDSA JWT, `ACCESS_TTL_MINUTES`, default 15). Both `HttpOnly`, `Domain=COOKIE_DOMAIN`. `GET /auth/me` re-issues `access` when missing, past half its life, or its roles differ from the database. Logout clears both, but an issued access token stays valid until `exp`.
-- The signing key is `JWT_PRIVATE_KEY_B64` (base64 of an Ed25519 PEM; `make keys` at the repo root generates it). The public key is published at `GET /.well-known/jwks.json`; the `kid` is derived from it.
-- Schema source of truth is `src/backend/schema.py`; every schema change needs an Alembic migration.
-- Config is env vars only. `.env` is gitignored, `.env.example` is the template. A new variable goes in the root `.env.example`, the root `docker-compose.yml`, and `config.py`.
-- CI (`../../.github/workflows/backend-auth-service.yml`) runs backend ruff + pytest against Postgres and a linux/arm64 image build.
-
-## Backend
-
-Python 3.13, FastAPI, SQLAlchemy 2 (sync, psycopg 3), Alembic, pydantic-settings, argon2-cffi. Managed with `uv`; lint is `ruff` (line length 100).
-
-### Layout (`src/backend/`)
-
-- `api.py`: `create_app()` factory (uvicorn runs it with `--factory`; settings are read when it is called, not at import) adds CORS and the router. Engine is created in `lifespan` and stored on `app.state`. Routes: `GET /healthz`, `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
-- `auth.py`: argon2 password hashing, server-side sessions, `current_user` dependency, cookie helpers, `require_trusted_origin`. The cookie holds a random token; only its SHA-256 is stored in `auth_sessions`.
-- `models.py`: pydantic request/response models (`SignupRequest`, `LoginRequest`, `UserOut`).
-- `schema.py`: SQLAlchemy `User`, `AuthSession`. Source of truth for the DB.
-- `config.py`: `Settings` (`database_url` and `trusted_origin` required; `session_ttl_days`, `cookie_secure`, `cookie_domain`). Env var name is the upper-cased field.
-- `db.py`: `make_engine()`. `migrate.py`: runs `alembic upgrade head`.
-- `migrations/versions/`: Alembic revisions, ids are zero-padded sequence (`0001`).
-
-### Rules
-
-- Every state-changing route depends on `require_trusted_origin` (the cookie is shared across subdomains). CORS allows credentials for `trusted_origin` only.
-- Login must not reveal whether an email exists: unknown email and wrong password give the same 401 and both pay one argon2 verify (`authenticate`).
-- Request/response shapes are pydantic models. Do not return bare dicts except trivial health payloads.
-- Schema change: edit `schema.py`, then `uv run alembic revision --autogenerate -m "..."`, review the generated file, keep `downgrade()` correct.
-- A new dependency, external network call or email provider (verification, reset) needs approval first.
-
-### Structure
-
-- A new module is justified only by a new responsibility. Otherwise extend the module that owns the concern in Layout above.
-- Limits: a function is at most 40 lines, a file at most 300 lines, a function takes at most 5 parameters, block nesting at most 3 levels. Over a limit, extract a named function.
-- Names say what the thing is or does: full words, no single-letter names (except loop indices and comprehension variables), no vague names (`data`, `info`, `tmp`, `handle`, `process`). Functions are verb phrases, booleans read as questions, constants `UPPER_SNAKE`, modules and functions `snake_case`, classes `PascalCase`.
-- No comments, ever: no `#` comments, no docstrings, no commented-out code. Exceptions: tool pragmas (`# type: ignore[...]`, `# noqa: ...`) and generated Alembic files in `migrations/`.
-- Raise on failure; do not return `None` or error dicts. API errors use `HTTPException` with a specific status.
-- Type every function signature. Known-shape data is a pydantic model or dataclass.
-
-### Tests
-
-- `tests/test_models.py`: pure, no DB.
-- `tests/test_auth.py`: needs `DATABASE_URL`, skipped otherwise. The fixture runs migrations and **deletes every row in `users`**. Never point it at a database with data you want.
-- Run: `uv run ruff check . && uv run pytest` from the repo root.
-
-### Docker
-
-Image runs as `nobody` with the venv on `PATH`. Default command is `uvicorn --factory backend.api:create_app`; `migrate` overrides `command` in compose.
+- Routes have no prefix: `POST /auth/signup|login|logout`, `GET /auth/me`, `GET /healthz`, `GET /.well-known/jwks.json`.
+- Cookies are `HttpOnly` with `Domain=COOKIE_DOMAIN`. `SameSite=Lax` treats sibling subdomains as same-site, so every state-changing route depends on `require_trusted_origin`, and CORS allows credentials for `TRUSTED_ORIGIN` only (exactly one origin: the portfolio).
+- Sessions slide: `GET /auth/me` extends `expires_at` when under half of `SESSION_TTL_DAYS` (30) remains, never past `created_at + SESSION_MAX_DAYS` (90). Logout clears both cookies, but an issued `access` stays valid until `exp`.
+- Roles are per app (`user_app_roles(user_id, app, role)`), set by hand in SQL, returned as `roles: {app: role}`. Consumers decide what a role allows; this service does not enforce roles.
+- Signing key: `JWT_PRIVATE_KEY_B64` (base64 of an Ed25519 PEM; `make keys` generates it). The JWKS `kid` is derived from the public key.
+- Login must not reveal whether an email exists: unknown email and wrong password return the same 401 and both pay one argon2 verify.
+- Schema source of truth is `src/backend/schema.py`; a change goes through the `db-change` skill.
+- A new email provider (verification, reset) is a dependency and an external call: ask first.
+- `tests/test_auth.py` **deletes every row in `users`**. Never point `DATABASE_URL` at a database with data you want.
