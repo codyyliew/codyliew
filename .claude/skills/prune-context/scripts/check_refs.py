@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""List backticked paths and identifiers in context files that no longer exist in the repo.
-
-Usage: check_refs.py [--repo DIR] FILE...
-Prints one line per reference: MISSING or OK, file:line, kind, token. Exit 0 always.
-"""
 
 from __future__ import annotations
 
