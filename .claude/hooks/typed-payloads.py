@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""PreToolUse(Bash) gate: blocks a `git push` whose branch adds non-test Python typing
+known-shape data as dict[str, Any].
+
+Exit 2 blocks the tool call and shows stderr to the model. Exit 0 allows it.
+"""
 
 from __future__ import annotations
 

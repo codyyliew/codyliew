@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
+"""Build index.html in a verify evidence directory.
 
+  build_report.py <evidence-dir>
+
+Shows results.md first, then recordings (*-before.* next to *-after.*, then the rest),
+screenshots, and every text file. Paths are relative, so the page works opened locally.
+"""
 from __future__ import annotations
 
 import html
