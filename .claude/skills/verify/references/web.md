@@ -2,7 +2,7 @@
 
 ## Pick the driver
 - Default: `playwright-cli`. It runs headless, is scriptable, records video, and gives console and network output. Use it the way the repo's own `playwright-cli` skill says if there is one. If it is not on PATH, try `npx --no-install playwright-cli --version`. If neither works, ask before installing (`npm install -g @playwright/cli@latest`), or fall back to Claude in Chrome.
-- Claude in Chrome: when the flow needs the user's real logged-in browser, an extension, or an SSO you cannot script, or when `playwright-cli` is unavailable. Record with `gif_creator`, with extra frames before and after each action. Say that you used it.
+- Claude in Chrome: when the flow needs the user's real logged-in browser, an extension, or an SSO you cannot script, or when `playwright-cli` is unavailable. It cannot record video and `gif_creator` is not an accepted recording: drive and assert with it, and if no page video can be made, mark the recording UNVERIFIED with the reason and tell the user. Say that you used it.
 - If the repo has a Playwright or Cypress suite covering the feature, run that spec too. It is repeatable evidence.
 
 ## Recorded flow

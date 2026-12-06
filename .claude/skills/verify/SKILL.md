@@ -25,10 +25,12 @@ Check the tools for each surface in scope. If a tool is missing, mark that surfa
 
 | Surface | Needs | Recorder |
 |---|---|---|
-| web | `playwright-cli` (or Claude in Chrome) | `playwright-cli video-start` (WebM), or `gif_creator` |
+| web | `playwright-cli` (or Claude in Chrome) | `playwright-cli video-start` (WebM page video) |
 | api / cli | `curl`, the CLI | terminal transcript (`$OUT/*.log`) |
 | ios | `xcodebuild`, `xcrun simctl`, `xcodegen` if `project.yml` | `xcrun simctl io booted recordVideo` |
 | android | `$ANDROID_HOME`, `adb`, `emulator`, an AVD | `adb shell screenrecord` |
+
+Recordings are a video of the app's own page or device, so the user can keep using the machine while it records. Never a GIF (`gif_creator`), never screenshots stitched into a GIF or slideshow. The page under test is the real local stack: never route or mock its API calls.
 
 ## 3. Run the full stack locally
 1. Note what is already running (`docker compose ps`, ports) so you stop only what you start.
