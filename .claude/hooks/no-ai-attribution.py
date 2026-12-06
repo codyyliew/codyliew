@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""PreToolUse(Bash) gate: blocks AI attribution in commit, PR, issue and comment text.
-
-Exit 2 blocks the tool call and shows stderr to the model. Exit 0 allows it.
-"""
 
 from __future__ import annotations
 
