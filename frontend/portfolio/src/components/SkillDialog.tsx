@@ -23,6 +23,33 @@ function SourceTag({ source }: { source: SkillSource }) {
   );
 }
 
+function AudienceTabs({
+  audience,
+  onSelect,
+}: {
+  audience: Audience;
+  onSelect: (audience: Audience) => void;
+}) {
+  return (
+    <div className="site-dialog-tabs" role="tablist" aria-label="Audience">
+      {AUDIENCES.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          id={`skill-tab-${id}`}
+          aria-selected={audience === id}
+          aria-controls="skill-dialog-panel"
+          className="site-dialog-tab"
+          onClick={() => onSelect(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function SkillDetail({ category, skill, onClose }: SkillSelection & { onClose: () => void }) {
   const [audience, setAudience] = useState<Audience>("technical");
   const content = audience === "technical" ? skill : skill.plain;
@@ -34,22 +61,7 @@ function SkillDetail({ category, skill, onClose }: SkillSelection & { onClose: (
       </button>
       <p className="site-card-kicker">{category}</p>
       <h4 id="skill-dialog-title" className="site-dialog-title">{skill.name}</h4>
-      <div className="site-dialog-tabs" role="tablist" aria-label="Audience">
-        {AUDIENCES.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`skill-tab-${id}`}
-            aria-selected={audience === id}
-            aria-controls="skill-dialog-panel"
-            className="site-dialog-tab"
-            onClick={() => setAudience(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <AudienceTabs audience={audience} onSelect={setAudience} />
       <div id="skill-dialog-panel" role="tabpanel" aria-labelledby={`skill-tab-${audience}`}>
         <p className="site-dialog-summary">{content.summary}</p>
         <ul className="site-dialog-list">

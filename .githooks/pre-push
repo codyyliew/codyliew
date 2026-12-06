@@ -2,6 +2,8 @@
 set -e
 root=$(git rev-parse --show-toplevel)
 for service in auth-service timeline-service future-letter; do
-  (cd "$root/backend/$service" && uv run ruff check .)
+  (cd "$root/backend/$service" && uv run ruff check . && uv run ruff format --check .)
 done
-(cd "$root/frontend/future-letter" && pnpm lint)
+for app in future-letter portfolio; do
+  (cd "$root/frontend/$app" && pnpm lint && pnpm test)
+done
