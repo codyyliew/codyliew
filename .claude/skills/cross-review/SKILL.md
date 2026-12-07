@@ -8,8 +8,8 @@ description: Adversarial review of a diff by several independent reviewers on di
 Input: a diff (default `origin/main...HEAD` plus uncommitted changes) and, if there are any, the acceptance criteria and the chosen design. Read-only: never edit files, commit or push.
 
 ## 1. Pick the reviewers
-Use 3 reviewers, as different from each other and from you as available:
-- Claude subagents (`Agent`, `general-purpose`) with `model` set to models other than the one you run on (e.g. `sonnet`, `fable`, `opus`). If fewer than 3 other models are available, say in the report that model diversity was reduced.
+Use 3 reviewers:
+- Claude subagents (`Agent`, `general-purpose`) with `model` set to `sonnet` or `haiku` only, at least one of each, even if you run on one of them. Never `fable`, `opus` or another provider. The different angles in step 2 keep the two on the same model independent.
 
 ## 2. Brief them
 Each reviewer gets the same material and a different angle. Give them the code, not your conclusions: no "I think it's fine", no hypothesis to confirm.
