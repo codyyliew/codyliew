@@ -33,7 +33,7 @@ For each open PR labeled `agent-revise` (`gh api "repos/{o}/{r}/issues?labels=ag
 List: `gh api "repos/{o}/{r}/issues?labels=agent-ready&state=open&sort=created&direction=asc"` (skip items with a `pull_request` key). Skip an issue that already has an open PR (`gh api "search/issues?q=repo:{o}/{r}+is:pr+is:open+<n>+in:body"`), or that has an open blocker (any `state` of `open` in `gh api repos/{o}/{r}/issues/<n>/dependencies/blocked_by`); leave it `agent-ready` for a later run.
 
 For each issue:
-1. Claim it: remove `agent-ready` (`gh api -X DELETE repos/{o}/{r}/issues/<n>/labels/agent-ready`) so an overlapping run skips it. Read it and its comments. If you cannot state acceptance criteria you could test, comment `agent-work:` with the specific question, add `agent-blocked`, and go to the next issue.
+1. Claim it: remove `agent-ready` (`gh api -X DELETE repos/{o}/{r}/issues/<n>/labels/agent-ready`) so an overlapping run skips it. A 404 means another run claimed it first: skip the issue, touching nothing. Read it and its comments. If you cannot state acceptance criteria you could test, comment `agent-work:` with the specific question, add `agent-blocked`, and go to the next issue.
 2. `git fetch origin && git switch -c claude/agent-work-<n>-<slug> origin/main`.
 3. Baseline: run the Checks before editing and note failures that already exist.
 4. Implement in small commits, one concern each, tests in the same commit as the code they cover. A bug fix starts with a test that fails for the right reason. Stage explicit paths, never `git add -A`.
