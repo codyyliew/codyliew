@@ -192,7 +192,7 @@ in one line of the reasoning.
 Subagents see this file, but not the skill or session that spawned them.
 - First line of every agent brief: `Read .claude/agent-worker.md before anything else.`
 - Then the goal, the material as file paths (not pasted context), and the bar.
-- Model per role: reviewers on models different from yours and each other; mechanical or
+- Model per role: reviewers on `sonnet` and `haiku` only (see `cross-review`); mechanical or
   bulk edits on `sonnet`; hard code, design and judgment inherit your model.
 - A retry or fix round goes to a fresh agent with the original brief, the prior report and
   its branch. Resume an old agent only for state that is costly to move (a worktree,
