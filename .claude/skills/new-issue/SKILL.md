@@ -25,10 +25,7 @@ Ask with AskUserQuestion, at most 4 questions per round, only what the code cann
 - Approvals: any dependency, migration or public API or wire change the approach needs. Name each one; what the user approves here is the only approval `agent-work` gets.
 Keep asking until no open question would block a design.
 
-Epic (input is an epic, or the work needs more than one PR):
-1. Interview about the approach first: what ships first, what the smallest useful slice is, which parts depend on which.
-2. Propose the sub-issues as a numbered list: title, one line of scope, its blockers. Each one is one concern and one PR.
-3. Wait for the user to confirm or change the list, then create them. If no epic issue exists, create it first with the goal and the sub-issue plan.
+Epic (input is an epic, or the work needs more than one PR): if no epic issue exists, create it with the goal. If its body has no `## Slices` section, run `shape-epic` on it first and skip the rest of this step. Then create one sub-issue per slice, using the epic's sections for each body and asking only what a slice still leaves open.
 
 ## 4. Body
 Title: `<Area>: <outcome>`, matching existing issues (`Future letter: edit a letter before it is sent`). Body, in this order:
