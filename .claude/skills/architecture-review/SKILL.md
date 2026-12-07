@@ -19,7 +19,7 @@ Always ask these four:
 - Cost: the monthly running cost of each option - always-on containers vs scheduled or queue-driven work, Postgres storage growth, queue, egress, and any paid third party (email, LLM, maps). Show the assumptions (users, requests a day, rows a day, payload size). A price without a source is marked unverified.
 
 Add at most two more, only if their trigger applies:
-- Performance and scalability (runs on a hot path, or often at once): where does it fall over at 10x and 100x - the slowest query, a missing index, a sync call chain, a lock - and is that a measured number or a guess?
+- Performance and scalability (runs on a hot path, or often at once): where does it fall over at 10x and 100x - the slowest query, a missing index, a sync call chain, a lock - and is that a measured number or a guess? Once the code exists, measure it with `perf-check`.
 - Bursts (traffic can spike, e.g. a scheduled send): does it buffer through the queue, or does a spike hit a sync path?
 - Availability (depends on another service or a third party): what does the user lose when that dependency is down?
 - Security and privacy (auth, personal data, user input): where could untrusted input reach something it should not?
