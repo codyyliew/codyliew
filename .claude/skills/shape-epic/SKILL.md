@@ -34,12 +34,12 @@ Use `anthropic-skills:deep-research` if available, otherwise WebSearch in extend
 Mark anything you could not confirm from a source as unverified. Show the findings and ask whether they change any answer from step 2.
 
 ## 5. Direction
-Run `design-options` at the `direction` level with the grill answers and research as input. Wait for the pick.
+List 2-3 candidate directions, including staying in an existing service when that is viable. Run `architecture-review` in `intent` mode on them, then `design-options` at the `direction` level with the grill answers, research and review table as input. Wait for the pick.
 
 ## 6. Slices
 Cut the chosen direction into thin slices, each one concern, one PR and useful on its own, in dependency order. For each: title (`<Area>: <outcome>`), one line of scope, its blockers, and any dependency, migration or API change it needs. The first slice also records the direction as an ADR in `docs/adr/`. Wait for the user to confirm or change the list.
 
 ## 7. Write the epic
-Keep the user's existing text and add, in this order: `## Goal`, `## Users and success`, `## Non-goals`, `## Competitors` (takeaways with links), `## Learning` (sources), `## Direction` (the pick and the rejected options, one line each), `## Slices` (the confirmed numbered list). Show the body, then `gh issue edit <n> --body-file <scratchpad file>`.
+Keep the user's existing text and add, in this order: `## Goal`, `## Users and success`, `## Non-goals`, `## Competitors` (takeaways with links), `## Learning` (sources), `## Direction` (the pick and the rejected options, one line each), `## Architecture` (the review table and trade-off line), `## Slices` (the confirmed numbered list). Show the body, then `gh issue edit <n> --body-file <scratchpad file>`.
 
 Then invoke `new-issue` on the epic to create the slices as sub-issues. Report: the epic URL, the direction picked, and what `new-issue` created.

@@ -37,7 +37,7 @@ For each issue:
 3. Baseline: run the Checks before editing and note failures that already exist.
 4. Implement in small commits, one concern each, tests in the same commit as the code they cover. A bug fix starts with a test that fails for the right reason. Stage explicit paths, never `git add -A`.
 5. Run the Checks. On a new failure, fix and rerun, at most 3 rounds.
-6. Review your own diff against each acceptance criterion; fix gaps in new commits.
+6. Review your own diff against each acceptance criterion; fix gaps in new commits. If the issue is part of an epic whose body has `## Architecture`, run `architecture-review` in `drift` mode and fix or report each drift.
 7. Push the branch and open the PR with `gh api repos/{o}/{r}/pulls -f title=... -f head=<branch> -f base=main -F draft=<bool> -f body=...`:
    - `draft=true` if any Check still fails after 3 rounds; otherwise `false`.
    - Body, at most 5 lines: `Closes #<n>`, what changed and why, how it was checked (commands and result), decisions made without the user, anything skipped.
