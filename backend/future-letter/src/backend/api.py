@@ -82,7 +82,7 @@ def create_letter(
         return LetterCreated(id=letter.id, deliver_at=letter.deliver_at)
 
 
-@router.put("/letters/{letter_id}")
+@router.put("/letters/{letter_id}", dependencies=[Depends(require_trusted_origin)])
 def update_letter(letter_id: UUID, payload: LetterCreate, request: Request) -> LetterCreated:
     statement = (
         update(Letter)
@@ -97,7 +97,9 @@ def update_letter(letter_id: UUID, payload: LetterCreate, request: Request) -> L
         return LetterCreated(id=row.id, deliver_at=row.deliver_at)
 
 
-@router.delete("/letters/{letter_id}", status_code=204)
+@router.delete(
+    "/letters/{letter_id}", status_code=204, dependencies=[Depends(require_trusted_origin)]
+)
 def cancel_letter(letter_id: UUID, request: Request) -> None:
     statement = delete(Letter).where(is_editable(letter_id)).returning(Letter.id)
     with Session(request.app.state.engine) as session, session.begin():
