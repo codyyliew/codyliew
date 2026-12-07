@@ -9,7 +9,7 @@ Input: a branch with commits. Diff = `origin/main...HEAD`. Acceptance criteria c
 
 ## Each round
 1. Invoke the `code-review` skill at `high` on the branch diff.
-2. First round only: run `blast-radius`, `cross-review` and `edge-cases` on the diff (they can run alongside `code-review`). Their BROKEN and act findings, and every confirmed `edge-cases` bug, are gaps; take consider findings and `edge-cases` questions to the user in the final report.
+2. First round only: run `blast-radius`, `cross-review`, `edge-cases` and `security-check` on the diff (they can run alongside `code-review`). Their BROKEN and act findings, every confirmed `edge-cases` bug and every proven `security-check` finding are gaps; take consider findings and `edge-cases` questions to the user in the final report.
 3. Check the diff against:
    - The acceptance criteria: is each one met?
    - Repo PR rules: required docs, PR template sections (`## Configuration Changes`, `## Database Changes`), labels.
