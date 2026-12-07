@@ -208,3 +208,30 @@ def test_list_returns_only_own_letters_newest_first(engine):
 
 def test_list_requires_login(engine):
     assert make_client(engine, user=None).get("/letters").status_code == 401
+
+
+def test_update_rejects_untrusted_origin(engine):
+    client = make_client(engine)
+    letter_id = client.post("/letters", json=payload()).json()["id"]
+    response = client.put(
+        f"/letters/{letter_id}", json=payload(body="forged"), headers={"origin": "http://evil.test"}
+    )
+    assert response.status_code == 403
+    with Session(engine) as session:
+        assert session.get(Letter, UUID(letter_id)).body == "hi"
+
+
+def test_cancel_rejects_untrusted_origin(engine):
+    client = make_client(engine)
+    letter_id = client.post("/letters", json=payload()).json()["id"]
+    response = client.delete(f"/letters/{letter_id}", headers={"origin": "http://evil.test"})
+    assert response.status_code == 403
+    assert statuses(engine) == ["pending"]
+
+
+def test_edit_and_cancel_accept_trusted_origin(engine):
+    client = make_client(engine)
+    trusted = {"origin": "http://site.test"}
+    letter_id = client.post("/letters", json=payload(), headers=trusted).json()["id"]
+    assert client.put(f"/letters/{letter_id}", json=payload(), headers=trusted).status_code == 200
+    assert client.delete(f"/letters/{letter_id}", headers=trusted).status_code == 204
