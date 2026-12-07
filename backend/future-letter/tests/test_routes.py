@@ -22,20 +22,26 @@ def depends_on(dependant: Dependant, dependency: object) -> bool:
     )
 
 
+def can_change_state(route: RouteContext) -> bool:
+    methods = route.methods or set()
+    return not methods or bool(methods & STATE_CHANGING_METHODS)
+
+
+def is_guarded(route: RouteContext) -> bool:
+    dependant = getattr(route, "dependant", None)
+    return dependant is not None and depends_on(dependant, require_trusted_origin)
+
+
+def route_name(route: RouteContext) -> str:
+    return f"{' '.join(sorted(route.methods or {'ANY'}))} {route.path}"
+
+
 def state_changing_routes() -> list[RouteContext]:
-    return [
-        route
-        for route in iter_route_contexts(create_app().routes)
-        if (route.methods or set()) & STATE_CHANGING_METHODS
-    ]
+    return [route for route in iter_route_contexts(create_app().routes) if can_change_state(route)]
 
 
 def unguarded_route_names(routes: list[RouteContext]) -> list[str]:
-    return [
-        f"{' '.join(sorted(route.methods))} {route.path}"
-        for route in routes
-        if not depends_on(route.dependant, require_trusted_origin)
-    ]
+    return [route_name(route) for route in routes if not is_guarded(route)]
 
 
 def test_app_has_state_changing_routes():
