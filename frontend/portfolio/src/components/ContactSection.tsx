@@ -18,13 +18,13 @@ export default function ContactSection() {
     <section id="contact" className="site-section">
       <h3 className="site-label">Contact</h3>
       <div className="site-actions">
-        <EmailLink />
         <a href={profile.github} target="_blank" rel="noopener noreferrer" className="site-btn site-btn-outline">
           GitHub
         </a>
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="site-btn site-btn-outline">
           LinkedIn
         </a>
+        <EmailLink />
         <noscript>
           <p className="site-contact-note">Enable JavaScript to see the email.</p>
         </noscript>
