@@ -8,7 +8,7 @@ Every app published its own port (`localtest.me:3000`, `letters.localtest.me:300
 
 ## Decision
 
-A Traefik container serves every app. It listens on loopback port 80 (IPv4 and IPv6) and routes by `Host` header, read from docker labels on each service of this compose project (`exposedByDefault=false`, a constraint on `com.docker.compose.project`). Apps publish no ports. Dev tool UIs (Mailpit, RabbitMQ) keep their loopback ports. The dashboard runs in the dev overlay only, at `traefik.localtest.me`.
+A Traefik container serves every app. It listens on loopback port 80 (IPv4 and IPv6) and routes by `Host` header, read from docker labels on each service of this compose project (`exposedByDefault=false`, a constraint on `com.docker.compose.project`). Apps publish no ports. Dev tool UIs (Mailpit, RabbitMQ) keep their loopback ports. The dashboard router exists in the dev overlay only, at `traefik.localtest.me`.
 
 ## Consequences
 
@@ -16,5 +16,9 @@ A Traefik container serves every app. It listens on loopback port 80 (IPv4 and I
 - Routes exist only at runtime: check them on the dashboard or with `curl` per host.
 - Traefik reads the Docker socket, which is root-equivalent access to Docker on the host; a `:ro` mount does not stop API writes. The project constraint limits what it routes, not what it can see.
 - The dashboard has no auth and is readable by any local process while the dev overlay runs.
-- Traefik skips a container until its healthcheck passes, so an API answers 404 for its first few seconds after a start.
-- Rejected: Caddy with a static Caddyfile and `tls internal` (one visible route file and no socket mount, but routes live apart from their services). nginx with mkcert (manual certificate generation and renewal, certbot in production).
+- Traefik routes to a container only while its healthcheck passes, so an API that is starting or unhealthy answers 404; `make logs` shows why.
+
+## Options rejected
+
+- Caddy with a static Caddyfile and `tls internal`: one visible route file and no socket mount, but routes live apart from their services.
+- nginx with mkcert: manual certificate generation and renewal, certbot in production.

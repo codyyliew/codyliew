@@ -13,7 +13,7 @@ Next.js 16 app for composing letters and seeing their history. Routes: `/` (comp
     page (browser) ── fetch, credentials: include ──> letters-api (NEXT_PUBLIC_LETTERS_API_URL, letters-api.localtest.me)
 
 - The `proxy.ts` check is a redirect for UX, not authorization: letters-api verifies the `access` cookie itself.
-- The API is a separate origin. Traefik routes both hosts but does not join them under one origin, so CORS and the `Origin` check still apply; `proxy.ts` reads the scheme from Traefik's `x-forwarded-proto`. The request shape is owned by `../../backend/future-letter/src/backend/models.py`.
+- The API is a separate origin. Traefik routes both hosts but does not join them under one origin, so CORS and the `Origin` check still apply. The request shape is owned by `../../backend/future-letter/src/backend/models.py`.
 
 ## Rules
 
