@@ -7,6 +7,18 @@ import ProjectsDropdown from "@/components/ProjectsDropdown";
 import ThemeToggle from "@/components/ThemeToggle";
 import UserMenu from "@/components/UserMenu";
 import { fetchCurrentUser, type AuthUser } from "@/lib/authApi";
+import { visibleNavEntries, type NavEntry } from "@/lib/navEntries";
+
+function NavEntryLink({ entry, pathname }: { entry: NavEntry; pathname: string }) {
+  if (entry.kind === "projects") {
+    return <ProjectsDropdown pathname={pathname} />;
+  }
+  return (
+    <Link href={entry.href} aria-current={pathname === entry.href ? "page" : undefined}>
+      {entry.label}
+    </Link>
+  );
+}
 
 export default function SiteNav() {
   const pathname = usePathname();
@@ -18,8 +30,6 @@ export default function SiteNav() {
       .then(setUser);
   }, []);
 
-  const canSeeTimeline = user?.roles.timeline === "friend" || user?.roles.timeline === "admin";
-
   const current = (href: string) => (pathname === href ? "page" : undefined);
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const authHref = (href: string) =>
@@ -29,12 +39,9 @@ export default function SiteNav() {
     <nav className="site-nav">
       <div className="site-container site-nav-inner">
         <div className="site-nav-links">
-          <Link href="/" aria-current={current("/")}>Home</Link>
-          <ProjectsDropdown pathname={pathname} />
-          <Link href="/off-the-clock" aria-current={current("/off-the-clock")}>Off the clock</Link>
-          {canSeeTimeline && (
-            <Link href="/timeline" aria-current={current("/timeline")}>Timeline</Link>
-          )}
+          {visibleNavEntries(user).map((entry) => (
+            <NavEntryLink key={entry.kind === "link" ? entry.href : entry.kind} entry={entry} pathname={pathname} />
+          ))}
         </div>
         <div className="site-nav-links site-nav-auth">
           <ThemeToggle />
