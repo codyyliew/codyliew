@@ -33,6 +33,7 @@ services:
       - --providers.docker.exposedByDefault=false
       - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)
       - --entryPoints.web.address=:80
+      - --api.dashboard=true
     ports:
       - "127.0.0.1:80:80"
       - "[::1]:80:80"

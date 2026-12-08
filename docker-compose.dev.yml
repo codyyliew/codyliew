@@ -6,12 +6,6 @@ x-python-dev: &python-dev
 
 services:
   traefik:
-    command:
-      - --providers.docker=true
-      - --providers.docker.exposedByDefault=false
-      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)
-      - --entryPoints.web.address=:80
-      - --api.dashboard=true
     labels:
       traefik.enable: "true"
       traefik.http.routers.dashboard.rule: Host(`traefik.localtest.me`)
