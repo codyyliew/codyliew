@@ -5,6 +5,18 @@ x-python-dev: &python-dev
   UV_TOOL_BIN_DIR: /tmp/uv-bin
 
 services:
+  traefik:
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)
+      - --entryPoints.web.address=:80
+      - --api.dashboard=true
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.dashboard.rule: Host(`traefik.localtest.me`)
+      traefik.http.routers.dashboard.service: api@internal
+
   postgres:
     ports:
       - "127.0.0.1:5432:5432"
