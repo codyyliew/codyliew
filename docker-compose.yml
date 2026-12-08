@@ -31,6 +31,7 @@ services:
     command:
       - --providers.docker=true
       - --providers.docker.exposedByDefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`codyliew`)
       - --entryPoints.web.address=:80
       - --api.dashboard=true
     ports:
