@@ -2,7 +2,7 @@
 
 ## Setup
 - Stack: root `docker-compose.yml` + `docker-compose.dev.yml` overlay (see `README.md`). Dev overlay hot-reloads letters api/scheduler/worker from `backend/future-letter/src`; `letters-migrate` runs from its built image, so mount `backend/future-letter/migrations` to apply a new revision.
-- Web: future-letter `http://letters.localtest.me:3001`, portfolio (login pages) per `README.md`. Pages need a signed-in session; drive with Claude in Chrome using the user's session.
+- Web: future-letter `http://letters.localtest.me`, portfolio (login pages) per `README.md`. Pages need a signed-in session; drive with Claude in Chrome using the user's session.
 - Email: Mailpit inbox `http://localhost:8025` (API `/api/v1/messages`).
 - Flow tests: `backend/future-letter` `uv run pytest` with `DATABASE_URL` pointing at a scratch database (the fixture deletes every row in `letters`).
 

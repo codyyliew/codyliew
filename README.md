@@ -22,7 +22,7 @@ RabbitMQ carries future-letter deliveries. In dev its management UI is at http:/
     make logs
     make ps
 
-Hostnames use `localtest.me` (it and its subdomains resolve to 127.0.0.1): site http://localtest.me:3000, auth http://auth.localtest.me:8081, timeline http://timeline.localtest.me:8083.
+Traefik is the only way in: it listens on 127.0.0.1:80 and routes by hostname, so apps publish no ports. Hostnames use `localtest.me` (it and its subdomains resolve to 127.0.0.1): site http://localtest.me, letters http://letters.localtest.me, auth http://auth.localtest.me, timeline http://timeline.localtest.me, letters API http://letters-api.localtest.me, Traefik dashboard http://traefik.localtest.me/dashboard/. A `.env` from before the proxy still holds `:port` URLs: copy the URL values from `.env.example`.
 
 Edit `.env` after the first run if you want real passwords. The database passwords are only read when the Postgres volume is first created.
 

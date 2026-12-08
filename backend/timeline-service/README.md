@@ -2,7 +2,7 @@
 
 Backend-only API for the life timeline shown in `../../frontend/portfolio`. Events are grouped by year. Readable by users with the `timeline` role `friend` or `admin`, writable by `admin`. Identity and roles come from the `access` JWT issued by `../auth-service`.
 
-API: `GET /timeline`, `POST /timeline/events`, `PUT /timeline/events/{id}`, `DELETE /timeline/events/{id}`, `GET /healthz`. Served on http://timeline.localtest.me:8083 locally.
+API: `GET /timeline`, `POST /timeline/events`, `PUT /timeline/events/{id}`, `DELETE /timeline/events/{id}`, `GET /healthz`. Served on http://timeline.localtest.me locally.
 
 ## Run
 

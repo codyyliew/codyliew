@@ -10,7 +10,7 @@ Next.js 16 app for composing letters and seeing their history. Routes: `/` (comp
                                   ├─ signed in  ─> page
                                   ├─ signed out ─> redirect to LOGIN_BASE_URL (portfolio login)
                                   └─ auth down  ─> 503 (fails closed)
-    page (browser) ── fetch, credentials: include ──> letters-api (NEXT_PUBLIC_LETTERS_API_URL, host :8001)
+    page (browser) ── fetch, credentials: include ──> letters-api (NEXT_PUBLIC_LETTERS_API_URL, letters-api.localtest.me)
 
 - The `proxy.ts` check is a redirect for UX, not authorization: letters-api verifies the `access` cookie itself.
 - The API is a separate origin; there is no proxy in front of both. The request shape is owned by `../../backend/future-letter/src/backend/models.py`.
@@ -22,4 +22,4 @@ Next.js 16 app for composing letters and seeing their history. Routes: `/` (comp
 - Run pnpm from this directory (`pnpm-lock.yaml` lives here). Dependency changes need approval.
 - Server components by default; `"use client"` only on the smallest component that needs it. Styling is `globals.css` only; no CSS framework without approval.
 - Every `/path` referenced from code must exist in `public/` in the same commit.
-- Checks: `pnpm lint && pnpm build`. Verify UI changes in a browser on the compose stack at `http://letters.localtest.me:3001`.
+- Checks: `pnpm lint && pnpm build`. Verify UI changes in a browser on the compose stack at `http://letters.localtest.me`.
