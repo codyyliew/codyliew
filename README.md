@@ -2,13 +2,13 @@
 
 Monorepo for the main site and its backend services. Each service owns its own database; they talk over HTTP.
 
-| Path | What | Host port |
+| Path | What | Local URL |
 |---|---|---|
-| `frontend/portfolio` | Main site (Next.js static export): portfolio, login, signup, timeline | 3000 |
-| `frontend/future-letter` | Future-letter web (Next.js) | 3001 |
-| `backend/auth-service` | Email + password auth, sessions, JWT issuing, per-app roles | 8081 |
-| `backend/timeline-service` | Life timeline API (friends read, admins write) | 8083 |
-| `backend/future-letter` | Future-letter API, scheduler, worker | 8001 |
+| `frontend/portfolio` | Main site (Next.js static export): portfolio, login, signup, timeline | http://localtest.me |
+| `frontend/future-letter` | Future-letter web (Next.js) | http://letters.localtest.me |
+| `backend/auth-service` | Email + password auth, sessions, JWT issuing, per-app roles | http://auth.localtest.me |
+| `backend/timeline-service` | Life timeline API (friends read, admins write) | http://timeline.localtest.me |
+| `backend/future-letter` | Future-letter API, scheduler, worker | http://letters-api.localtest.me |
 
 One Postgres container (`infra/postgres/init.sh`) hosts a separate database and role per backend: `auth`, `timeline`, `letters`.
 
@@ -22,7 +22,7 @@ RabbitMQ carries future-letter deliveries. In dev its management UI is at http:/
     make logs
     make ps
 
-Hostnames use `localtest.me` (it and its subdomains resolve to 127.0.0.1): site http://localtest.me:3000, auth http://auth.localtest.me:8081, timeline http://timeline.localtest.me:8083.
+Every app is reached through Traefik on loopback port 80, IPv4 and IPv6, which must be free. Hostnames use `localtest.me` (it and its subdomains resolve to 127.0.0.1 and ::1): site http://localtest.me, letters http://letters.localtest.me, auth http://auth.localtest.me, timeline http://timeline.localtest.me, letters API http://letters-api.localtest.me, Traefik dashboard (`make dev` only) http://traefik.localtest.me/dashboard/. A `.env` from before the proxy still holds `:port` URLs: copy the URL values from `.env.example`.
 
 Edit `.env` after the first run if you want real passwords. The database passwords are only read when the Postgres volume is first created.
 

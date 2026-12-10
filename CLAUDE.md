@@ -4,6 +4,7 @@ Monorepo: `frontend/*` (Next.js apps) and `backend/*` (FastAPI services). Comman
 
 ## Architecture
 
+    browser ── Traefik :80 (Host) ─> portfolio, letters-web, auth-api, timeline-api, letters-api
     browser ── portfolio (static) ──┬─ CORS + cookies ─> auth-api     ─> Postgres db `auth`
                                     └─ CORS + cookies ─> timeline-api ─> Postgres db `timeline`
     letters-web ── /auth/me + Cookie ─> auth-api       letters-api/scheduler/worker ─> db `letters`
@@ -11,6 +12,7 @@ Monorepo: `frontend/*` (Next.js apps) and `backend/*` (FastAPI services). Comman
     timeline-api ── verifies the `access` JWT locally with the public key from auth-api `/.well-known/jwks.json`
 
 - One Postgres server, one database and role per backend. A service never reads another service's database; it calls its API or verifies its token.
+- Every app hostname is served by Traefik on loopback port 80, routed by `Host` from each service's `traefik.*` labels, limited to this compose project; apps publish no ports (ADR 0002). Dev tool UIs (Mailpit, RabbitMQ) keep their loopback ports.
 - `docker-compose.yml` at the root is the only compose file for the stack; `docker-compose.dev.yml` is an overlay (bind mounts, hot reload).
 - Auth: `auth-service` sets two cookies on `COOKIE_DOMAIN`: `session` (opaque, server-side, the refresh and logout path) and `access` (EdDSA JWT, 15 minutes, carries `roles` as `{app: role}`). `GET /auth/me` re-issues `access` when it is missing, half-expired, or its roles are stale. Services that need only roles verify `access` themselves; a logout does not revoke an access token before it expires.
 - New service: use the `add-service` skill. Schema change: use the `db-change` skill.

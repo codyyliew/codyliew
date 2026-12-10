@@ -4,17 +4,17 @@ x-auth-env: &auth-env
   DATABASE_URL: postgresql+psycopg://auth:${AUTH_DB_PASSWORD}@postgres:5432/auth
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
   COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
-  TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:-http://localtest.me:3000}
+  TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:-http://localtest.me}
   JWT_PRIVATE_KEY_B64: ${JWT_PRIVATE_KEY_B64}
 
 x-timeline-env: &timeline-env
   DATABASE_URL: postgresql+psycopg://timeline:${TIMELINE_DB_PASSWORD}@postgres:5432/timeline
-  TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:-http://localtest.me:3000}
+  TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:-http://localtest.me}
   AUTH_INTERNAL_URL: http://auth-api:8000
 
 x-letters-env: &letters-env
   DATABASE_URL: postgresql+psycopg://letters:${LETTERS_DB_PASSWORD}@postgres:5432/letters
-  TRUSTED_ORIGIN: ${LETTERS_TRUSTED_ORIGIN:-http://letters.localtest.me:3001}
+  TRUSTED_ORIGIN: ${LETTERS_TRUSTED_ORIGIN:-http://letters.localtest.me}
   AUTH_INTERNAL_URL: http://auth-api:8000
 
 x-letters-broker-env: &letters-broker-env
@@ -26,6 +26,21 @@ x-python-health: &python-health
   retries: 5
 
 services:
+  traefik:
+    image: traefik:v3.8
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)
+      - --entryPoints.web.address=:80
+      - --api.dashboard=true
+    ports:
+      - "127.0.0.1:80:80"
+      - "[::1]:80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
   postgres:
     image: postgres:17
     environment:
@@ -67,8 +82,10 @@ services:
   auth-api:
     build: ./backend/auth-service
     environment: *auth-env
-    ports:
-      - "8081:8000"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.auth.rule: Host(`auth.localtest.me`)
+      traefik.http.services.auth.loadbalancer.server.port: "8000"
     healthcheck: *python-health
     restart: unless-stopped
     depends_on:
@@ -86,8 +103,10 @@ services:
   timeline-api:
     build: ./backend/timeline-service
     environment: *timeline-env
-    ports:
-      - "8083:8000"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.timeline.rule: Host(`timeline.localtest.me`)
+      traefik.http.services.timeline.loadbalancer.server.port: "8000"
     healthcheck: *python-health
     restart: unless-stopped
     depends_on:
@@ -107,8 +126,10 @@ services:
   letters-api:
     build: ./backend/future-letter
     environment: *letters-env
-    ports:
-      - "8001:8000"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.letters-api.rule: Host(`letters-api.localtest.me`)
+      traefik.http.services.letters-api.loadbalancer.server.port: "8000"
     healthcheck: *python-health
     restart: unless-stopped
     depends_on:
@@ -149,27 +170,31 @@ services:
     build:
       context: ./frontend/future-letter
       args:
-        NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
+        NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me}
         NEXT_PUBLIC_COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
     environment:
-      NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me:8001}
+      NEXT_PUBLIC_LETTERS_API_URL: ${NEXT_PUBLIC_LETTERS_API_URL:-http://letters-api.localtest.me}
       AUTH_INTERNAL_URL: http://auth-api:8000
-      LOGIN_BASE_URL: ${LOGIN_BASE_URL:-http://localtest.me:3000}
-    ports:
-      - "3001:3000"
+      LOGIN_BASE_URL: ${LOGIN_BASE_URL:-http://localtest.me}
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.letters-web.rule: Host(`letters.localtest.me`)
+      traefik.http.services.letters-web.loadbalancer.server.port: "3000"
     restart: unless-stopped
 
   portfolio:
     build:
       context: ./frontend/portfolio
       args:
-        NEXT_PUBLIC_AUTH_API_URL: ${NEXT_PUBLIC_AUTH_API_URL:-http://auth.localtest.me:8081}
-        NEXT_PUBLIC_TIMELINE_API_URL: ${NEXT_PUBLIC_TIMELINE_API_URL:-http://timeline.localtest.me:8083}
+        NEXT_PUBLIC_AUTH_API_URL: ${NEXT_PUBLIC_AUTH_API_URL:-http://auth.localtest.me}
+        NEXT_PUBLIC_TIMELINE_API_URL: ${NEXT_PUBLIC_TIMELINE_API_URL:-http://timeline.localtest.me}
         NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN: ${NEXT_PUBLIC_TRUSTED_REDIRECT_DOMAIN:-localtest.me}
-        NEXT_PUBLIC_LETTERS_URL: ${NEXT_PUBLIC_LETTERS_URL:-http://letters.localtest.me:3001}
+        NEXT_PUBLIC_LETTERS_URL: ${NEXT_PUBLIC_LETTERS_URL:-http://letters.localtest.me}
         NEXT_PUBLIC_COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.localtest.me}
-    ports:
-      - "3000:80"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.portfolio.rule: Host(`localtest.me`)
+      traefik.http.services.portfolio.loadbalancer.server.port: "80"
     restart: unless-stopped
 
 volumes:

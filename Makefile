@@ -6,6 +6,7 @@ DEV := -f docker-compose.yml -f docker-compose.dev.yml
 
 env:
 	@test -f .env || { cp .env.example .env; echo "created .env from .env.example"; }
+	@! grep -q '^[^#]*localtest\.me:[0-9]' .env || { echo ".env has pre-Traefik :port URLs; copy the URL values from .env.example" >&2; exit 1; }
 
 keys: env
 	@grep -q '^JWT_PRIVATE_KEY_B64=.\+' .env || { \

@@ -23,7 +23,7 @@ Every row is required unless marked. Grep for the sibling's name across the repo
 | `backend/<name>/` or `frontend/<name>/` | Code, `Dockerfile` (buildable for linux/arm64), its own `CLAUDE.md` in the sibling's shape, tests. |
 | `infra/postgres/init.sh` | Backend with data: `create_service_database <db> "$<DB>_DB_PASSWORD"`. One database and role per service; it never reads another's. |
 | `.env.example` | `<DB>_DB_PASSWORD=change-me` and every new variable. |
-| `docker-compose.yml` | An `x-<name>-env` anchor, the password on the `postgres` service, a `<name>-migrate` service (`python -m backend.migrate`) and the API depending on it with `service_completed_successfully`, a host port no other service uses. |
+| `docker-compose.yml` | An `x-<name>-env` anchor, the password on the `postgres` service, a `<name>-migrate` service (`python -m backend.migrate`) and the API depending on it with `service_completed_successfully`, no published port; `traefik.*` labels routing a `<name>.localtest.me` host to the container port (ADR 0002). |
 | `docker-compose.dev.yml` | Bind mount and hot reload, as the sibling does. |
 | `config.py` | Each new variable, via pydantic-settings, as the sibling does. |
 | `.githooks/pre-push` | Add the service to its `for service in ...` or `for app in ...` list. |
