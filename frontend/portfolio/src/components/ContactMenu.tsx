@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { profile } from "@/lib/portfolioData";
+import { assembleEmail } from "@/lib/contactEmail";
+import { emailParts, profile } from "@/lib/portfolioData";
 
 function useDismiss(
   open: boolean,
@@ -58,7 +59,7 @@ export default function ContactMenu() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(profile.email);
+      await navigator.clipboard.writeText(assembleEmail(emailParts).address);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {

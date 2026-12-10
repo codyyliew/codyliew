@@ -364,6 +364,22 @@ body {
   object-fit: cover;
 }
 
+.site-contact-email {
+  animation: site-fade-in 250ms ease-out;
+}
+
+.site-contact-note {
+  align-self: center;
+  font-size: 0.875rem;
+  color: var(--site-muted);
+}
+
+@keyframes site-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .site-section {
   margin-bottom: 6rem;
   scroll-margin-top: 6rem;

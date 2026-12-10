@@ -1,6 +1,9 @@
+import type { EmailParts } from "@/lib/contactEmail";
+
+export const emailParts: EmailParts = { mailbox: "codyyliew", domainLabels: ["gmail", "com"] };
+
 export const profile = {
   name: "Cody Liew Chern Jin",
-  email: "codyyliew@gmail.com",
   linkedin: "https://linkedin.com/in/codyy6",
   github: "https://github.com/codyy6",
   summary:
