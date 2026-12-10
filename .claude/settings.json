@@ -4,6 +4,11 @@
     "pr": "",
     "sessionUrl": false
   },
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/*/pulls/*/merge *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
